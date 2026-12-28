@@ -1,112 +1,47 @@
-import React ,{useEffect,useState,useContext} from "react";
-import Image from "next/image";
-import Link from "next/Link";
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/router";
 
-import Style from './NavBar.module.css';
-import {ChatAppContext} from "../../Context/ChatAppContext";
-import {Model,Error} from "../index";
-import images from "../../assets"
-import { ST } from "next/dist/shared/lib/utils";
+import { AccountPanel, Avatar } from "..";
+import { useChatApp } from "../../Context/ChatAppContext";
+import { STATUS } from "../../Context/chatReducer";
+import Style from "./NavBar.module.css";
+
+const DESTINATIONS = [
+  { href: "/", label: "Chats" },
+  { href: "/alluser", label: "People" },
+];
+
 const NavBar = () => {
-  const menuItems=[
-    {
-      menu:"ALL USERS",
-      link : "alluser",
-    },
-    {
-      menu:"CHAT",
-      link : "/",
-    },
-    {
-      menu:"CONTACT",
-      link : "/",
-    },
-    {
-      menu:"SETTING",
-      link : "/",
-    },
-    {
-      menu:"FAQ",
-      link : "/",
-    },
-    {
-      menu:"TERMS OF USE",
-      link : "/",
-    },
-  ];
-  const [active,setActive]=useState(2);
-  const [open,setOpen]=useState(false);
-  const [openModel,setOpenModel] = useState(false);
-  const {account,userName,connectWallet} =useContext(ChatAppContext);
-
+  const { pathname } = useRouter();
+  const { status, account, userName } = useChatApp();
+  const [showAccount, setShowAccount] = useState(false);
+  const isReady = status === STATUS.READY;
 
   return (
-    <div className={Style.NavBar}>
-      <div className={Style.NavBar_box}>
-          <div className={Style.NavBar_box_left}>
-            <Image src={images.logo} alt="logo" width={50} height={50}/>
-          </div>
-          <div className={Style.NavBar_box_right}>
-            {/*DESKTOP*/}
-            <div className={Style.NavBar_box_right_menu}>
-              {
-                menuItems.map( (el,i) =>(
-                  <div onClick={() => setActive(i+1)} key={i+1} className ={`{${Style.Navbar_box_right_menu_items} ${active == i+1 ? Style.active_btn :""} }`} >
-                    <Link className={Style.Navbar_box_right_menu_items_links} href={el.link}>
-                      {el.menu}
-                    </Link>
-                  </div> 
-                ))
-              }
-            </div>
-            {/* MOBILE*/}
-            {open && (
-              <div className={Style.mobile_menu}>
-                          {
-                            menuItems.map( (el,i) =>(
-                              <div onClick={() => setActive(i+1)} key={i+1} className ={`${Style.mobile_menu_items} ${active == i+1 ? Style.active_btn :""} `} >
-                                <Link className={Style.mobile_menu_items_links} href={el.link}>
-                                  {el.menu}
-                                </Link>
-                              </div> 
-                            ))
-                          }
-                          <p className={Style.mobile_menu_btn}>
-                            <Image src={images.close}
-                            alt="close"
-                            width={50}
-                            height={50}
-                            onClick={() => setOpen(false)} />
-                          </p>
-              </div>
-            )}
-            {/* Connect walelet */}
-           <div className={Style.NavBar_box_right_connect}>
-            {account =="" ? (
-              <button onClick={() => connectWallet()}>
-                <span> Connect Wallet </span>
-              </button>
-            ) : (
-              <div onClick={()=>setOpenModel()}>
-                {""}
-                <Image src={userName ? images.accountName : images.create2}
-                alt="account imahe"
-                width={20}
-                height={20}
-                />
-                {''}
-                <small>{userName || "Create Account "}</small>
-              </div>
-            )}
-           </div>
-          <div className={Style.NavBar_box_right_open}
-          onClick={() => setOpen(true)}>
-            <Image src={images.open} alt="open" width={30} height={30} />
-          </div>
-          </div>
-      </div>
-    </div>
-  )
+    <header className={Style.bar}>
+      <Link href="/">
+        <a className={Style.wordmark}>ChatApp</a>
+      </Link>
+      {isReady && (
+        <>
+          <nav className={Style.nav} aria-label="Main">
+            {DESTINATIONS.map(({ href, label }) => (
+              <Link key={href} href={href}>
+                <a aria-current={pathname === href ? "page" : undefined}>{label}</a>
+              </Link>
+            ))}
+          </nav>
+          <button type="button" className={Style.account} onClick={() => setShowAccount(true)}>
+            <span className={Style.name}>{userName}</span>
+            <Avatar name={userName} address={account} />
+            <span className="visually-hidden">Account details</span>
+          </button>
+        </>
+      )}
+      {isReady && showAccount && <AccountPanel onClose={() => setShowAccount(false)} />}
+    </header>
+  );
 };
 
 export default NavBar;

@@ -1,0 +1,4 @@
+.facts { display: grid; margin: 0; }
+.facts dt { padding-top: var(--space-sm); border-top: 1px solid var(--color-rule); font-size: var(--text-sm); font-weight: 500; }
+.facts dd { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); min-height: 44px; margin: 0; overflow-wrap: anywhere; }
+.note { font-size: var(--text-sm); color: var(--color-ink-2); }
