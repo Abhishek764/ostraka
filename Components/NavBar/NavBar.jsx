@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 
 import { AccountPanel, Avatar, Mark } from "..";
-import { useChatApp } from "../../Context/ChatAppContext";
+import { useOstraka } from "../../Context/OstrakaContext";
 import { STATUS } from "../../Context/chatReducer";
 import Style from "./NavBar.module.css";
 
@@ -14,7 +14,7 @@ const DESTINATIONS = [
 
 const NavBar = () => {
   const { pathname } = useRouter();
-  const { status, account, userName } = useChatApp();
+  const { status, account, userName } = useOstraka();
   const [showAccount, setShowAccount] = useState(false);
   const [plays, setPlays] = useState(0);
   const isReady = status === STATUS.READY;

@@ -1,5 +1,5 @@
 {
-  "contractName": "ChatApp",
+  "contractName": "Ostraka",
   "abi": [
     {
       "anonymous": false,
@@ -57,6 +57,45 @@
       ],
       "name": "MessageSent",
       "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "ProfileUpdated",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "MAX_AVATAR_BYTES",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "MAX_BIO_BYTES",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
     },
     {
       "inputs": [
@@ -125,7 +164,7 @@
               "type": "address"
             }
           ],
-          "internalType": "struct ChatApp.AllUserStruck[]",
+          "internalType": "struct Ostraka.AllUserStruck[]",
           "name": "",
           "type": "tuple[]"
         }
@@ -150,7 +189,38 @@
               "type": "string"
             }
           ],
-          "internalType": "struct ChatApp.friend[]",
+          "internalType": "struct Ostraka.friend[]",
+          "name": "",
+          "type": "tuple[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address[]",
+          "name": "accounts",
+          "type": "address[]"
+        }
+      ],
+      "name": "getProfiles",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "string",
+              "name": "bio",
+              "type": "string"
+            },
+            {
+              "internalType": "bytes",
+              "name": "avatar",
+              "type": "bytes"
+            }
+          ],
+          "internalType": "struct Ostraka.Profile[]",
           "name": "",
           "type": "tuple[]"
         }
@@ -205,7 +275,7 @@
               "type": "string"
             }
           ],
-          "internalType": "struct ChatApp.message[]",
+          "internalType": "struct Ostraka.message[]",
           "name": "",
           "type": "tuple[]"
         }
@@ -227,6 +297,34 @@
         }
       ],
       "name": "sendMessage",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "bio",
+          "type": "string"
+        },
+        {
+          "internalType": "bool",
+          "name": "replaceAvatar",
+          "type": "bool"
+        },
+        {
+          "internalType": "bytes",
+          "name": "avatar",
+          "type": "bytes"
+        }
+      ],
+      "name": "updateProfile",
       "outputs": [],
       "stateMutability": "nonpayable",
       "type": "function"

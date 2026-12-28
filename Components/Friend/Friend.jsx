@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRouter } from "next/router";
 
 import { AddFriend, Filter, Icon } from "..";
-import { useChatApp } from "../../Context/ChatAppContext";
+import { useOstraka } from "../../Context/OstrakaContext";
 import { matchesQuery, sameAddress } from "../../Utils/format";
 import Card from "./Card/Card";
 import Chat from "./Chat/Chat";
@@ -11,7 +11,7 @@ import Style from "./Friend.module.css";
 const lastSentAt = (messages = []) => messages[messages.length - 1]?.sentAt ?? 0;
 
 const Friend = () => {
-  const { friends, conversations, unread } = useChatApp();
+  const { friends, conversations, unread } = useOstraka();
   const { query: route } = useRouter();
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);

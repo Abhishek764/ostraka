@@ -11,4 +11,7 @@ export { default as Loader } from "./Loader/Loader";
 export { default as Mark } from "./Mark/Mark";
 export { default as Model } from "./Model/Model";
 export { default as NavBar } from "./NavBar/NavBar";
+export { default as PersonPanel } from "./Profile/PersonPanel";
+export { default as ProfileForm } from "./Profile/ProfileForm";
+export { default as ProfileHead } from "./Profile/ProfileHead";
 export { default as UserCard } from "./UserCard/UserCard";

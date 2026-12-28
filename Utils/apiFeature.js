@@ -1,5 +1,5 @@
 import { ethers } from "ethers";
-import { ChainId, ChainName, ChatAppABI, ChatAppAddress, RpcUrl } from "../Context/constants";
+import { ChainId, ChainName, OstrakaABI, OstrakaAddress, RpcUrl } from "../Context/constants";
 
 const POLLING_INTERVAL_MS = 2000;
 const UNKNOWN_CHAIN_CODE = 4902;
@@ -23,13 +23,13 @@ export const createProvider = () => {
 };
 
 export const connectingWithContract = (provider, account) =>
-  new ethers.Contract(ChatAppAddress, ChatAppABI, provider.getSigner(account));
+  new ethers.Contract(OstrakaAddress, OstrakaABI, provider.getSigner(account));
 
 export const isExpectedNetwork = async (provider) =>
   (await provider.getNetwork()).chainId === ChainId;
 
 export const isContractDeployed = async (provider) =>
-  (await provider.getCode(ChatAppAddress)) !== "0x";
+  (await provider.getCode(OstrakaAddress)) !== "0x";
 
 export const switchNetwork = async () => {
   const chainId = ethers.utils.hexValue(ChainId);

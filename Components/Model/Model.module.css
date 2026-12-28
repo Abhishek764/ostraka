@@ -3,7 +3,7 @@
   inset: 0;
   width: min(100% - 2 * var(--space-md), 460px);
   height: fit-content;
-  max-height: min(80dvh, 40rem);
+  max-height: min(90dvh, 46rem);
   margin: auto;
   padding: 0;
   border: 0;

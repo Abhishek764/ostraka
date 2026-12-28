@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Field } from "..";
-import { useChatApp } from "../../Context/ChatAppContext";
+import { useOstraka } from "../../Context/OstrakaContext";
 import { shortAddress } from "../../Utils/format";
 import Style from "./Gate.module.css";
 
 const CreateAccount = () => {
-  const { account, createAccount } = useChatApp();
+  const { account, createAccount } = useOstraka();
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);

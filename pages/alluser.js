@@ -2,12 +2,12 @@ import { useMemo, useState } from "react";
 import Head from "next/head";
 
 import { AddFriend, Filter, UserCard } from "../Components";
-import { useChatApp } from "../Context/ChatAppContext";
+import { useOstraka } from "../Context/OstrakaContext";
 import { matchesQuery, sameAddress } from "../Utils/format";
 import Style from "../styles/alluser.module.css";
 
 const AllUsersPage = () => {
-  const { users, friends, account } = useChatApp();
+  const { users, friends, account } = useOstraka();
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(null);
 

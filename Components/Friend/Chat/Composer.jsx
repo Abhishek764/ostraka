@@ -1,11 +1,11 @@
 import { useEffect, useId, useState } from "react";
 import { Icon } from "../..";
-import { storageKey, useChatApp } from "../../../Context/ChatAppContext";
+import { storageKey, useOstraka } from "../../../Context/OstrakaContext";
 import { readStored, writeStored } from "../../../Utils/storage";
 import Style from "./Composer.module.css";
 
 const Composer = ({ friend, onSend }) => {
-  const { account } = useChatApp();
+  const { account } = useOstraka();
   const draftKey = storageKey("draft", account, friend.address);
   const [text, setText] = useState(() => readStored(draftKey, ""));
   const id = useId();

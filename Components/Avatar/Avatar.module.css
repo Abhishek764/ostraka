@@ -18,3 +18,7 @@
 .fri { --tint: var(--p-fri); }
 .sat { --tint: var(--p-sat); }
 .sun { --tint: var(--p-sun); }
+.avatar { overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.large { width: 88px; height: 88px; border-radius: var(--radius-card); font-size: 2.5rem; }
+.design { width: 64%; height: 64%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: miter; }

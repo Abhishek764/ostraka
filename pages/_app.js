@@ -1,11 +1,11 @@
 import Head from "next/head";
 
 import "../styles/globals.css";
-import { ChatAppProvider } from "../Context/ChatAppContext";
+import { OstrakaProvider } from "../Context/OstrakaContext";
 import { Error, Gate, NavBar } from "../Components";
 
 const MyApp = ({ Component, pageProps }) => (
-  <ChatAppProvider>
+  <OstrakaProvider>
     <Head>
       <title>Ostraka</title>
       <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -18,7 +18,7 @@ const MyApp = ({ Component, pageProps }) => (
     <Gate>
       <Component {...pageProps} />
     </Gate>
-  </ChatAppProvider>
+  </OstrakaProvider>
 );
 
 export default MyApp;

@@ -23,9 +23,10 @@ export const OUTBOX = Object.freeze({
 export const initialState = Object.freeze({
   status: STATUS.STARTING,
   account: "",
-  userName: "",
   friends: [],
   users: [],
+  // Bio and avatar by address. An address is missing until its profile has loaded.
+  profiles: {},
   conversations: {},
   outbox: {},
   readCounts: {},
@@ -46,6 +47,8 @@ export const chatReducer = (state, action) => {
       return { ...initialState, status: STATUS.READY, ...action.session };
     case "users":
       return { ...state, users: action.users };
+    case "profiles":
+      return { ...state, profiles: { ...state.profiles, ...action.profiles } };
     case "friends":
       return {
         ...state,

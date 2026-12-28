@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Field, Model } from "..";
-import { useChatApp } from "../../Context/ChatAppContext";
+import { useOstraka } from "../../Context/OstrakaContext";
 import { isAddress } from "../../Utils/apiFeature";
 
 const NO_ERRORS = { address: "", name: "" };
@@ -11,7 +11,7 @@ const validate = ({ address, name }) => ({
 });
 
 const AddFriend = ({ initial = { address: "", name: "" }, onClose }) => {
-  const { addFriend } = useChatApp();
+  const { addFriend } = useOstraka();
   const [address, setAddress] = useState(initial.address);
   const [name, setName] = useState(initial.name);
   const [errors, setErrors] = useState(NO_ERRORS);

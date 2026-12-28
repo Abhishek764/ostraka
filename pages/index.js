@@ -1,9 +1,9 @@
 import Head from "next/head";
 import { Friend } from "../Components";
-import { useChatApp } from "../Context/ChatAppContext";
+import { useOstraka } from "../Context/OstrakaContext";
 
 const ChatPage = () => {
-  const { unread } = useChatApp();
+  const { unread } = useOstraka();
   const total = Object.values(unread).reduce((sum, count) => sum + count, 0);
 
   return (

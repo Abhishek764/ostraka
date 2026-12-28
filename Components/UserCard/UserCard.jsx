@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Avatar } from "..";
+import { useOstraka } from "../../Context/OstrakaContext";
 import { shortAddress } from "../../Utils/format";
 import Style from "./UserCard.module.css";
 
@@ -22,11 +23,14 @@ const Action = ({ user, isYou, isFriend, onAdd }) => {
 
 const UserCard = (props) => {
   const { name, address } = props.user;
+  const { profiles } = useOstraka();
+  const bio = profiles[address]?.bio;
   return (
     <li className={Style.row}>
       <Avatar name={name} address={address} />
       <div className={Style.who}>
         <p className={Style.name}>{name}</p>
+        {bio && <p className={Style.bio}>{bio}</p>}
         <p className={`address ${Style.address}`} title={address}>
           {shortAddress(address)}
         </p>

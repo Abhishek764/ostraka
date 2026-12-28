@@ -1,6 +1,6 @@
 import { Loader, Mark } from "..";
-import { ChainName, ChatAppAddress } from "../../Context/constants";
-import { useChatApp } from "../../Context/ChatAppContext";
+import { ChainName, OstrakaAddress } from "../../Context/constants";
+import { useOstraka } from "../../Context/OstrakaContext";
 import { STATUS } from "../../Context/chatReducer";
 import CreateAccount from "./CreateAccount";
 import Style from "./Gate.module.css";
@@ -41,7 +41,7 @@ const screens = {
   },
   [STATUS.NO_CONTRACT]: {
     title: "The chat contract is missing",
-    text: `Nothing is deployed at ${ChatAppAddress} on ${ChainName}. Deploy the contract, then check again.`,
+    text: `Nothing is deployed at ${OstrakaAddress} on ${ChainName}. Deploy the contract, then check again.`,
     action: ({ reload }) => (
       <button type="button" className="btn btn--primary" onClick={reload}>
         Check again
@@ -50,7 +50,7 @@ const screens = {
   },
   [STATUS.NEEDS_ACCOUNT]: {
     title: "Choose the name friends will see",
-    text: "One name per wallet. It is public and cannot be changed later.",
+    text: "One name per wallet. It is public. You can change it later and add a picture.",
     action: () => <CreateAccount />,
   },
   [STATUS.FAILED]: {
@@ -66,7 +66,7 @@ const screens = {
 
 /** Shows the app once an account is ready, and the next step until then. */
 const Gate = ({ children }) => {
-  const chat = useChatApp();
+  const chat = useOstraka();
   if (chat.status === STATUS.READY) return children;
   if (chat.status === STATUS.STARTING)
     return (

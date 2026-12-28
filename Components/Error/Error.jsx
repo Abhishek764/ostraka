@@ -1,9 +1,9 @@
 import { Icon } from "..";
-import { useChatApp } from "../../Context/ChatAppContext";
+import { useOstraka } from "../../Context/OstrakaContext";
 import Style from "./Error.module.css";
 
 const Error = () => {
-  const { error, clearError } = useChatApp();
+  const { error, clearError } = useOstraka();
   return (
     <div role="alert">
       {error && (

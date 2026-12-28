@@ -1,7 +1,7 @@
 import React, { useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
 
 import { OUTBOX, STATUS, chatReducer, initialState } from "./chatReducer";
-import { ChainId, ChatAppAddress } from "./constants";
+import { ChainId, OstrakaAddress } from "./constants";
 import {
   checkIfWalletConnected,
   connectWallet as requestWallet,
@@ -13,19 +13,30 @@ import {
   switchNetwork as requestNetwork,
 } from "../Utils/apiFeature";
 import { describeError } from "../Utils/errors";
-import { countUnread, toMessage } from "../Utils/format";
+import { countUnread, sameAddress, toMessage } from "../Utils/format";
 import { readStored, writeStored } from "../Utils/storage";
 
-export const ChatAppContext = React.createContext(null);
-export const useChatApp = () => useContext(ChatAppContext);
+// Keeps one response small enough for a node when many people have pictures.
+const PROFILES_PER_CALL = 25;
+
+export const OstrakaContext = React.createContext(null);
+export const useOstraka = () => useContext(OstrakaContext);
 
 export const storageKey = (kind, ...parts) =>
-  ["chatapp", kind, ChainId, ChatAppAddress, ...parts].join(":");
+  ["ostraka", kind, ChainId, OstrakaAddress, ...parts].join(":");
 
 const readConversation = async (contract, friend) => (await contract.readMessage(friend)).map(toMessage);
 
 const loadUsers = async (contract) =>
   (await contract.getAllAppUser()).map(({ name, accountAddress }) => ({ name, address: accountAddress }));
+
+const loadProfiles = async (contract, addresses) => {
+  const starts = Array.from({ length: Math.ceil(addresses.length / PROFILES_PER_CALL) }, (_, i) => i * PROFILES_PER_CALL);
+  const batches = await Promise.all(
+    starts.map((start) => contract.getProfiles(addresses.slice(start, start + PROFILES_PER_CALL)))
+  );
+  return Object.fromEntries(batches.flat().map(({ bio, avatar }, index) => [addresses[index], { bio, avatar }]));
+};
 
 const loadFriends = async (contract) => {
   const friends = (await contract.getMyFriendList()).map(({ name, pubkey }) => ({ name, address: pubkey }));
@@ -46,7 +57,7 @@ const waitForBlock = async (transaction) => {
   }
 };
 
-export const ChatAppProvider = ({ children }) => {
+export const OstrakaProvider = ({ children }) => {
   const [state, dispatch] = useReducer(chatReducer, initialState);
   const [error, setError] = useState("");
   const [connecting, setConnecting] = useState(false);
@@ -70,6 +81,17 @@ export const ChatAppProvider = ({ children }) => {
     [refresh]
   );
 
+  const refreshProfiles = useCallback(
+    (session, addresses) =>
+      refresh(
+        session,
+        (contract) => loadProfiles(contract, addresses),
+        (profiles) => ({ type: "profiles", profiles }),
+        "Could not load profiles. Reload the page to try again."
+      ),
+    [refresh]
+  );
+
   const refreshFriends = useCallback(
     (session) =>
       refresh(session, loadFriends, (loaded) => ({ type: "friends", ...loaded }), "Could not refresh your friends."),
@@ -90,14 +112,18 @@ export const ChatAppProvider = ({ children }) => {
   const subscribe = useCallback(
     (session) => {
       const { contract, account } = session;
-      const { MessageSent, FriendAdded, AccountCreated } = contract.filters;
+      const { MessageSent, FriendAdded, AccountCreated, ProfileUpdated } = contract.filters;
       contract.on(MessageSent(null, account), (from) => refreshConversation(session, from));
       contract.on(MessageSent(account, null), (from, to) => refreshConversation(session, to));
       contract.on(FriendAdded(null, account), () => refreshFriends(session));
       contract.on(FriendAdded(account, null), () => refreshFriends(session));
       contract.on(AccountCreated(), () => refreshUsers(session));
+      contract.on(ProfileUpdated(), (address) => {
+        refreshUsers(session);
+        refreshProfiles(session, [address]);
+      });
     },
-    [refreshConversation, refreshFriends, refreshUsers]
+    [refreshConversation, refreshFriends, refreshUsers, refreshProfiles]
   );
 
   const closeSession = useCallback(() => {
@@ -131,20 +157,17 @@ export const ChatAppProvider = ({ children }) => {
       if (!(await contract.checkUserExists(account)))
         return show({ type: "status", status: STATUS.NEEDS_ACCOUNT, account });
 
-      const [userName, users, loaded] = await Promise.all([
-        contract.getUsername(account),
-        loadUsers(contract),
-        loadFriends(contract),
-      ]);
+      const [users, loaded] = await Promise.all([loadUsers(contract), loadFriends(contract)]);
       if (sessionRef.current !== session) return;
       const readCounts = readStored(storageKey("read", account), {});
-      dispatch({ type: "session", session: { account, userName, users, readCounts, ...loaded } });
+      dispatch({ type: "session", session: { account, users, readCounts, ...loaded } });
       subscribe(session);
+      refreshProfiles(session, users.map(({ address }) => address));
     } catch (cause) {
       console.error(cause);
       show({ type: "status", status: STATUS.FAILED });
     }
-  }, [closeSession, subscribe]);
+  }, [closeSession, subscribe, refreshProfiles]);
 
   useEffect(() => {
     openSession();
@@ -198,6 +221,21 @@ export const ChatAppProvider = ({ children }) => {
       await openSession();
     },
     [openSession]
+  );
+
+  const saveProfile = useCallback(
+    async ({ name, bio, avatar }) => {
+      const session = sessionRef.current;
+      const { account, contract } = session;
+      const replaceAvatar = avatar !== state.profiles[account].avatar;
+      try {
+        await waitForBlock(await contract.updateProfile(name, bio, replaceAvatar, replaceAvatar ? avatar : "0x"));
+      } catch (cause) {
+        throw new Error(describeError(cause, "The profile was not saved. Try again."));
+      }
+      await Promise.all([refreshUsers(session), refreshProfiles(session, [account])]);
+    },
+    [state.profiles, refreshUsers, refreshProfiles]
   );
 
   const addFriend = useCallback(
@@ -268,9 +306,12 @@ export const ChatAppProvider = ({ children }) => {
     [state.friends, state.conversations, state.readCounts]
   );
 
+  const userName = state.users.find(({ address }) => sameAddress(address, state.account))?.name ?? "";
+
   const value = useMemo(
     () => ({
       ...state,
+      userName,
       unread,
       error,
       connecting,
@@ -278,6 +319,7 @@ export const ChatAppProvider = ({ children }) => {
       connectWallet,
       switchNetwork,
       createAccount,
+      saveProfile,
       addFriend,
       sendMessage,
       retryMessage,
@@ -285,9 +327,9 @@ export const ChatAppProvider = ({ children }) => {
       markRead,
       clearError,
     }),
-    [state, unread, error, connecting, openSession, connectWallet, switchNetwork, createAccount,
-      addFriend, sendMessage, retryMessage, discardMessage, markRead, clearError]
+    [state, userName, unread, error, connecting, openSession, connectWallet, switchNetwork, createAccount,
+      saveProfile, addFriend, sendMessage, retryMessage, discardMessage, markRead, clearError]
   );
 
-  return <ChatAppContext.Provider value={value}>{children}</ChatAppContext.Provider>;
+  return <OstrakaContext.Provider value={value}>{children}</OstrakaContext.Provider>;
 };

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
-import { Avatar, Filter, Icon } from "../..";
+import { Avatar, Filter, Icon, PersonPanel } from "../..";
 import CopyButton from "../../AccountPanel/CopyButton";
-import { useChatApp } from "../../../Context/ChatAppContext";
+import { useOstraka } from "../../../Context/OstrakaContext";
 import {
   conversationToText, dayLabel, groupByDay, matchesQuery, sameAddress, shortAddress,
 } from "../../../Utils/format";
@@ -20,7 +20,7 @@ const downloadText = (fileName, text) => {
 
 /** Marks the conversation read while it is on screen, not while the tab is hidden. */
 const useMarkRead = (address, count) => {
-  const { markRead } = useChatApp();
+  const { markRead } = useOstraka();
   useEffect(() => {
     const mark = () => {
       if (document.visibilityState === "visible") markRead(address, count);
@@ -38,8 +38,9 @@ const EmptyLine = ({ hasMessages, search, name }) => (
 );
 
 const Chat = ({ friend }) => {
-  const { account, userName, conversations, outbox, sendMessage, retryMessage, discardMessage } = useChatApp();
+  const { account, userName, conversations, outbox, sendMessage, retryMessage, discardMessage } = useOstraka();
   const [searching, setSearching] = useState(false);
+  const [showPerson, setShowPerson] = useState(false);
   const [search, setSearch] = useState("");
   const logRef = useRef(null);
 
@@ -74,7 +75,9 @@ const Chat = ({ friend }) => {
             <Icon name="back" />
           </a>
         </Link>
-        <Avatar name={friend.name} address={friend.address} />
+        <button type="button" className={Style.person} onClick={() => setShowPerson(true)} aria-label={`Profile of ${friend.name}`} title="View profile">
+          <Avatar name={friend.name} address={friend.address} />
+        </button>
         <div className={Style.who}>
           <h2>{friend.name}</h2>
           <p className={`address ${Style.address}`}>{shortAddress(friend.address)}</p>
@@ -128,6 +131,7 @@ const Chat = ({ friend }) => {
       </div>
 
       <Composer friend={friend} onSend={send} />
+      {showPerson && <PersonPanel friend={friend} onClose={() => setShowPerson(false)} />}
     </section>
   );
 };

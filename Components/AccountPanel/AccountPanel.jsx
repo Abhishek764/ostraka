@@ -1,13 +1,27 @@
-import { Model } from "..";
-import { ChainName, ChatAppAddress } from "../../Context/constants";
-import { useChatApp } from "../../Context/ChatAppContext";
+import { useState } from "react";
+import { Model, ProfileForm, ProfileHead } from "..";
+import { ChainName, OstrakaAddress } from "../../Context/constants";
+import { useOstraka } from "../../Context/OstrakaContext";
 import CopyButton from "./CopyButton";
 import Style from "./AccountPanel.module.css";
 
 const AccountPanel = ({ onClose }) => {
-  const { account, userName } = useChatApp();
+  const { account, userName, profiles } = useOstraka();
+  const [editing, setEditing] = useState(false);
+
+  if (editing)
+    return (
+      <Model title="Edit profile" onClose={onClose}>
+        <ProfileForm onDone={() => setEditing(false)} />
+      </Model>
+    );
+
   return (
     <Model title={userName} onClose={onClose}>
+      <ProfileHead name={userName} address={account} />
+      <button type="button" className="btn" onClick={() => setEditing(true)} disabled={!profiles[account]}>
+        Edit profile
+      </button>
       <dl className={Style.facts}>
         <dt>Your address</dt>
         <dd>
@@ -16,10 +30,10 @@ const AccountPanel = ({ onClose }) => {
         </dd>
         <dt>Network</dt>
         <dd>{ChainName}</dd>
-        <dt>Chat contract</dt>
+        <dt>Ostraka contract</dt>
         <dd>
-          <span className="address">{ChatAppAddress}</span>
-          <CopyButton value={ChatAppAddress} />
+          <span className="address">{OstrakaAddress}</span>
+          <CopyButton value={OstrakaAddress} />
         </dd>
       </dl>
       <p className={Style.note}>To use another account, switch it in your wallet. This page follows.</p>
