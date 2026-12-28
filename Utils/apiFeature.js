@@ -1,67 +1,54 @@
 import { ethers } from "ethers";
-import Web3Modal from "web3modal";
-import {ChatAppAddress,ChatAppABI} from "../Context/constants";
+import { ChainId, ChainName, ChatAppABI, ChatAppAddress, RpcUrl } from "../Context/constants";
 
-export const CheckIfWalletConnected = async() => {
-    try{
-            if(!window.ethereum) return console.log("INSTALL METAMASK");
+const POLLING_INTERVAL_MS = 2000;
+const UNKNOWN_CHAIN_CODE = 4902;
 
-            const accounts=await window.ethereum.request({
-                method: "eth_accounts",
-            });
-        const firstAccount = accounts[0];
-        return firstAccount;
-    }
-    catch(error){
-        console.log(error);
-    }
+export const getWallet = () => (typeof window === "undefined" ? undefined : window.ethereum);
+
+const firstAccount = ([account]) => (account ? ethers.utils.getAddress(account) : "");
+
+/** The account the user already approved, without opening the wallet. */
+export const checkIfWalletConnected = async () =>
+  firstAccount(await getWallet().request({ method: "eth_accounts" }));
+
+export const connectWallet = async () =>
+  firstAccount(await getWallet().request({ method: "eth_requestAccounts" }));
+
+export const createProvider = () => {
+  // "any" lets the provider survive the user switching networks.
+  const provider = new ethers.providers.Web3Provider(getWallet(), "any");
+  provider.pollingInterval = POLLING_INTERVAL_MS;
+  return provider;
 };
 
-export const connectWallet = async() =>{
-    try{
-        if(!window.ethereum) return console.log("INSTALL METAMASK");
+export const connectingWithContract = (provider, account) =>
+  new ethers.Contract(ChatAppAddress, ChatAppABI, provider.getSigner(account));
 
-        const accounts=await window.ethereum.request({
-            method: "eth_requestAccounts",
-        });
-        const firstAccount=accounts[0];
-        return firstAccount;
-    }
-    catch(error){
-        console.log(error);
-    }
+export const isExpectedNetwork = async (provider) =>
+  (await provider.getNetwork()).chainId === ChainId;
+
+export const isContractDeployed = async (provider) =>
+  (await provider.getCode(ChatAppAddress)) !== "0x";
+
+export const switchNetwork = async () => {
+  const chainId = ethers.utils.hexValue(ChainId);
+  try {
+    await getWallet().request({ method: "wallet_switchEthereumChain", params: [{ chainId }] });
+  } catch (error) {
+    if (error.code !== UNKNOWN_CHAIN_CODE) throw error;
+    await getWallet().request({
+      method: "wallet_addEthereumChain",
+      params: [
+        {
+          chainId,
+          chainName: ChainName,
+          rpcUrls: [RpcUrl],
+          nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+        },
+      ],
+    });
+  }
 };
 
-const fetchContract =(signerOrProvider) => new ethers.Contract(ChatAppAddress,ChatAppABI,signerOrProvider);
-
-export const connectingWithContract =async() => {
-    try{
-        const web3modal = new Web3Modal();
-        const connection=await web3modal.connect();
-        const provider=new ethers.providers.Web3Provider(connection);
-        const signer=provider.getSigner();
-        const contract=fetchContract(signer);
-        return contract;
-    }
-    catch(error)
-    {
-        console.log(error);
-    }
-};
-
-export const converTime =(time) => {
-    const newTime = new Date(time.toNumber());
-    const realTime= 
-    newTime.getHours()+
-    "/"+
-    newTime.getMinutes()+
-    "/"+
-    newTime.getSeconds()+
-    "Date: "+ 
-    newTime.getDate()+
-    "/"+
-    newTime.getMonth()+
-    "/" + 
-    newTime.getFullYear();
-    return realTime;
-};
+export const isAddress = (value) => ethers.utils.isAddress(value);
