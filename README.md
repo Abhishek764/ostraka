@@ -1,115 +1,70 @@
+# ChatApp
 
-# Web3 Chat Application (DApp)
+Message friends from an Ethereum wallet. Accounts, friend lists and messages live in one Solidity contract; the front end is Next.js.
 
-Building and Deploying a Web3 Chat Application (DApp) with Next.js, Hardhat, MetaMask, Solidity & Ethereum
+**Messages are public.** The contract stores plain text. Anyone can read it from the chain, and it cannot be deleted. Do not send anything private.
 
-Embark on a journey into the decentralized world of communication with our Web3 Chat Application DApp. This cutting-edge platform leverages Next.js for front-end development, Hardhat for smart contract deployment, MetaMask for wallet integration, Solidity for smart contract development, and Ethereum for blockchain functionality.
+## What it does
 
-Our Web3 Chat Application enables users to engage in secure and private conversations directly on the Ethereum blockchain. By utilizing decentralized technologies, we ensure that user data remains encrypted and inaccessible to third parties, offering a level of privacy and security unmatched by centralized messaging platforms
+- Create one named account per wallet, and add friends by address or from the People page
+- Send messages and see replies arrive without reloading the page
+- Follow each message from wallet approval to its block, and retry it if it fails
+- See unread counts in the list and in the tab title
+- Search friends, people and the messages in a chat
+- Download a chat as text
+- Keep unsent drafts and read positions in the browser
+- Get asked to switch when the wallet is on the wrong network
 
-## Project Overview
+## Run it locally
 
-![alt text](https://www.daulathussain.com/wp-content/uploads/2023/04/blockchain-chat-dapp.jpg)
+You need Node.js 18 or later and a browser wallet such as MetaMask. Hardhat 2.12 warns on versions newer than 18; the tests also pass on Node 22.
 
-## Instruction
-
-Kindly follow the following Instructions to run the project in your system and install the necessary requirements
-
-
-- [Final Source Code](https://www.theblockchaincoders.com/sourceCode/blockchain-chat-dapp-project-source-code)
-
-#### Setup Video
-- [Final Code Setup video](https://youtu.be/VI2DW5Ttupg?si=-ZyXK842Gionh1Xy)
-
-```https://code.visualstudio.com/download
-  WATCH: Setup & Demo Of Project
+```bash
+npm install
+npm run chain      # terminal 1: a local chain with funded test accounts
+npm run deploy     # terminal 2: deploys the contract
+npm run dev        # terminal 2: http://localhost:3000
 ```
 
-#### Install Vs Code Editor
+Import one of the private keys that `npm run chain` prints into your wallet. Those keys are public, so never send real funds to them. To chat with yourself, import a second key in another browser profile.
 
-```https://code.visualstudio.com/download
-  GET: VsCode Editor
-```
+The local chain forgets everything when it stops. After a restart, deploy again and clear the account's activity data in MetaMask, or its transaction count will be wrong.
 
-#### NodeJs & NPM Version
+## Use another network
 
-```https://nodejs.org/en/download
-  NodeJs: v18.12.1
-  NPM: 8.19.2
-```
+1. Add the network to `hardhat.config.js`, and keep its private key in an environment variable.
+2. Run `npx hardhat run scripts/deploy.js --network <name>`.
+3. Copy `.env.example` to `.env.local`, fill in the contract address and network, then restart `npm run dev`.
 
-#### Clone Starter File
+Live updates need the events in this version of the contract. An older deployment still works, but only shows new messages after a reload.
 
-```https://github.com/daulathussain/Airdrop-Crypto-Starter-File
-  GET: Project Starter File Download
-```
+## Scripts
 
+| Command | What it does |
+| --- | --- |
+| `npm run compile` | Compiles the contract and copies its ABI to `Context/ChatApp.json` |
+| `npm run test:contract` | Tests the contract |
+| `npm run test:unit` | Tests the front end's formatting, error and state logic |
+| `npm test` | Runs both |
+| `npm run build` | Builds the front end for production |
 
-All you need to follow the complete project and follow the instructions which are explained in the tutorial by Daulat
+Run `npm run compile` after every contract change.
 
-## Final Code Instruction
+## Where things are
 
-If you download the final source code then you can follow the following instructions to run the Dapp successfully
+| Path | Contents |
+| --- | --- |
+| `contracts/` | The chat contract |
+| `Context/` | App state, wallet session and contract settings |
+| `Utils/` | Wallet calls, formatting, error messages and local storage |
+| `Components/` | Interface parts, each with its own stylesheet |
+| `styles/tokens.css` | Colours, type, spacing and motion |
 
-#### Setup Video
+## Credits
 
-```https://code.visualstudio.com/download
-  WATCH: Setup & Demo Of Project
-```
+Built on the starter project by [The Blockchain Coders](https://www.theblockchaincoders.com/).
 
-#### Final Source Code
-
-```https://www.theblockchaincoders.com/SourceCode
-  Download the Final Source Code
-```
-
-#### Install Vs Code Editor
-
-```https://code.visualstudio.com/download
-  GET: VsCode Editor
-```
-
-#### NodeJs & NPM Version
-
-```https://nodejs.org/en/download
-  NodeJs: v18.12.1
-  NPM: 8.19.2
-```
-
-
-#### Test Faucets
-
-Alchemy will provide you with some free test faucets which you can transfer to your wallet address for deploying the contract
-
-```https://www.alchemy.com/faucets
-  Get: Free Test Faucets
-```
-
-#### RemixID
-
-We are using RemixID for deploying the contract and generation of the ABI in the project, but you can use any other tools like Hardhat, etc.
-
-```https://remix-project.org
-  OPEN: RemixID
-```
-
-#### Polygon Mumbai
-
-```https://mumbai.polygonscan.com/
-  OPEN: Polygon Mumbai
-```
-
-## Important Links
-
-- [Get Pro Blockchain Developer Course](https://www.theblockchaincoders.com/pro-nft-marketplace)
-- [Support Creator](https://bit.ly/Support-Creator)
-- [All Projects Source Code](https://www.theblockchaincoders.com/SourceCode)
-
-
-## Authors
-
-- [@theblockchaincoders.com](https://www.theblockchaincoders.com/)
-- [@consultancy](https://www.theblockchaincoders.com/consultancy)
-- [@youtube](https://www.youtube.com/@daulathussain)
-
-
+- [Final source code of the original course](https://www.theblockchaincoders.com/sourceCode/blockchain-chat-dapp-project-source-code)
+- [Setup video](https://youtu.be/VI2DW5Ttupg?si=-ZyXK842Gionh1Xy)
+- [YouTube channel](https://www.youtube.com/@daulathussain)
+- [Support the creator](https://bit.ly/Support-Creator)
