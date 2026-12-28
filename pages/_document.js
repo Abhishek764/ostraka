@@ -1,0 +1,22 @@
+import { Head, Html, Main, NextScript } from "next/document";
+
+const FONTS =
+  "https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap";
+
+const Document = () => (
+  <Html lang="en">
+    <Head>
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      <link rel="stylesheet" href={FONTS} />
+      <link rel="icon" href="/favicon.ico" />
+      <meta name="description" content="Message your friends from your Ethereum wallet." />
+    </Head>
+    <body>
+      <Main />
+      <NextScript />
+    </body>
+  </Html>
+);
+
+export default Document;
