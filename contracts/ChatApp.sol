@@ -24,6 +24,10 @@ contract ChatApp {
     mapping(address => user) userList;
     mapping(bytes32 => message[]) allMessages;
 
+    event AccountCreated(address indexed account, string name);
+    event FriendAdded(address indexed from, address indexed to);
+    event MessageSent(address indexed from, address indexed to);
+
     function checkUserExists(address pubkey) public view returns (bool) {
         return bytes(userList[pubkey].name).length > 0;
     }
@@ -33,6 +37,7 @@ contract ChatApp {
         require(bytes(name).length > 0, "Username cannot be empty");
         userList[msg.sender].name = name;
         getAllUsers.push(AllUserStruck(name, msg.sender));
+        emit AccountCreated(msg.sender, name);
     }
 
     function getUsername(address pubkey) external view returns (string memory) {
@@ -47,6 +52,7 @@ contract ChatApp {
         require(checkAlreadyFriends(msg.sender, friend_key) == false, "These User are already friends");
         _addFriend(msg.sender, friend_key, name);
         _addFriend(friend_key, msg.sender, userList[msg.sender].name);
+        emit FriendAdded(msg.sender, friend_key);
     }
 
     function checkAlreadyFriends(address pubkey1, address pubkey2) internal view returns (bool) {
@@ -89,6 +95,7 @@ contract ChatApp {
         bytes32 chatCode = _getChatCode(msg.sender, friend_key);
         message memory newMsg = message(msg.sender, block.timestamp, _msg);
         allMessages[chatCode].push(newMsg);
+        emit MessageSent(msg.sender, friend_key);
     }
 
     function readMessage(address friend_key) external view returns (message[] memory) {
