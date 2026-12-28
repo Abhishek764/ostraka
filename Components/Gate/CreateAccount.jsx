@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Field } from "..";
+import { FaucetUrl } from "../../Context/constants";
 import { useOstraka } from "../../Context/OstrakaContext";
 import { shortAddress } from "../../Utils/format";
 import Style from "./Gate.module.css";
@@ -38,6 +39,14 @@ const CreateAccount = () => {
       <button type="submit" className="btn btn--primary" disabled={busy} aria-busy={busy}>
         {busy ? "Waiting for a block…" : "Create account"}
       </button>
+      {FaucetUrl && (
+        <p className={Style.faucet}>
+          Creating an account costs a little test ETH.{" "}
+          <a href={FaucetUrl} target="_blank" rel="noreferrer">
+            Get some for free
+          </a>
+        </p>
+      )}
     </form>
   );
 };

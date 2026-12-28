@@ -15,6 +15,7 @@
 .text { max-width: 40ch; font-size: var(--text-lg); overflow-wrap: anywhere; }
 .step > :global(.btn) { min-height: 56px; padding-inline: var(--space-lg); font-size: var(--text-lg); }
 .form { display: grid; gap: var(--space-sm); width: 100%; max-width: 380px; }
+.faucet { font-size: var(--text-sm); color: var(--color-ink-2); }
 .vessel { grid-area: vessel; display: grid; min-height: 480px; margin-right: calc(-1 * var(--space-xl)); }
 .facts { grid-area: facts; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xl); margin: 0; padding: var(--space-lg) 0; border-top: 1px solid var(--color-rule); list-style: none; }
 .facts li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; column-gap: var(--space-sm); }

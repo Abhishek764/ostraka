@@ -45,11 +45,16 @@ Import one of the private keys that `npm run chain` prints into your wallet. Tho
 
 The local chain forgets everything when it stops. After a restart, deploy again and clear the account's activity data in MetaMask, or its transaction count will be wrong.
 
-## Use another network
+## Deploy it
 
-1. Add the network to `hardhat.config.js`, and keep its private key in an environment variable.
-2. Run `npx hardhat run scripts/deploy.js --network <name>`.
-3. Copy `.env.example` to `.env.local`, fill in the contract address and network, then restart `npm run dev`.
+The live site is set up for Base Sepolia, a free test network. To deploy your own copy there, on Node 20.12 or later:
+
+1. Put `DEPLOYER_PRIVATE_KEY=0x…` in `.env.deploy.local`. Git ignores this file. Use a wallet made for testing, never one with real funds.
+2. Get free test ETH for that wallet from a [Base Sepolia faucet](https://docs.base.org/base-chain/network-information/network-faucets).
+3. Run `npm run deploy:testnet` and copy the address it prints.
+4. Set the variables from `.env.example` where you host the site, then build it.
+
+For any other network, add it to `hardhat.config.js` first.
 
 The app needs this version of the contract, `Ostraka.sol`. Deploy it again if you have an older one; accounts and messages do not move across.
 
