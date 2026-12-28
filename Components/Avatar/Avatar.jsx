@@ -8,7 +8,7 @@ const TINTS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const tintFor = (address) => TINTS[parseInt(address.slice(2, 10), 16) % TINTS.length];
 
 export const DesignMark = ({ design }) => (
-  <svg className={Style.design} viewBox="0 0 24 24" aria-hidden="true">
+  <svg className={Style.design} viewBox="0 0 256 256" aria-hidden="true">
     <path d={design.path} />
   </svg>
 );
