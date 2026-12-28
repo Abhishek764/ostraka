@@ -1,0 +1,14 @@
+.layout { display: grid; grid-template-columns: 360px minmax(0, 1fr); height: calc(100dvh - 64px); min-height: 0; }
+.sidebar { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--color-rule); }
+.tools { display: flex; gap: var(--space-sm); padding: var(--space-md); }
+.hint { padding: var(--space-xs) var(--space-md); color: var(--color-ink-2); }
+.list { flex: 1; min-height: 0; margin: 0; padding: 0 var(--space-xs) var(--space-md); overflow-y: auto; list-style: none; }
+.none { display: grid; align-content: center; justify-items: start; gap: var(--space-xs); padding: var(--space-2xl); background: var(--color-paper-2); }
+.none h2 { font-size: var(--text-3xl); }
+.none p { max-width: 45ch; color: var(--color-ink-2); }
+@media (max-width: 60rem) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .none { display: none; }
+  .sidebar { border-right: 0; }
+  .isOpen .sidebar { display: none; }
+}
