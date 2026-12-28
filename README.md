@@ -83,3 +83,5 @@ Built on the starter project by [The Blockchain Coders](https://www.theblockchai
 - [Setup video](https://youtu.be/VI2DW5Ttupg?si=-ZyXK842Gionh1Xy)
 - [YouTube channel](https://www.youtube.com/@daulathussain)
 - [Support the creator](https://bit.ly/Support-Creator)
+
+Icons are from [Phosphor](https://phosphoricons.com) (MIT). Type is Clash Display from [Fontshare](https://www.fontshare.com/fonts/clash-display), with Hanken Grotesk and DM Mono from Google Fonts. The pot on the first screen is drawn in the browser with [three.js](https://threejs.org), which loads only there.
