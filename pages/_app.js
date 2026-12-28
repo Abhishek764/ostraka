@@ -1,14 +1,18 @@
-import { Component } from "react";
 import "../styles/globals.css";
-//internal import 
-import {ChatAppProvider} from "../Context/ChatAppContext";
-import {NavBar} from "../Components/index"
-const MyApp =({ Component , pageProps } ) => (
-  <div>
-    <ChatAppProvider>
-      <NavBar/>
-      <Component{...pageProps} />
-    </ChatAppProvider>
-  </div>
+import { ChatAppProvider } from "../Context/ChatAppContext";
+import { Error, Gate, NavBar } from "../Components";
+
+const MyApp = ({ Component, pageProps }) => (
+  <ChatAppProvider>
+    <a className="skip" href="#main">
+      Skip to content
+    </a>
+    <NavBar />
+    <Error />
+    <Gate>
+      <Component {...pageProps} />
+    </Gate>
+  </ChatAppProvider>
 );
+
 export default MyApp;

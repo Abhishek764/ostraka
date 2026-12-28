@@ -1,9 +1,19 @@
-import React ,{useEffect,useState,useContext} from "react";
-//internal import 
-import {ChatAppContext} from "../Context/ChatAppContext"
-const ChatApp = () => {
-  const {} =useContext(ChatAppContext);
-  return <div>Hey</div>;
+import Head from "next/head";
+import { Friend } from "../Components";
+import { useChatApp } from "../Context/ChatAppContext";
+
+const ChatPage = () => {
+  const { unread } = useChatApp();
+  const total = Object.values(unread).reduce((sum, count) => sum + count, 0);
+
+  return (
+    <>
+      <Head>
+        <title>{total ? `(${total}) Chats` : "Chats"}</title>
+      </Head>
+      <Friend />
+    </>
+  );
 };
 
-export default ChatApp;
+export default ChatPage;

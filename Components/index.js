@@ -1,9 +1,13 @@
-
-import Filter from "./Filter/Filter";
-import Error from "./Error/Error";
-import Loader from "./Loader/Loader";
-import Model from "./Model/Model";
-import UserCard from "./UserCard/UserCard";
-import Friend from "./Friend/Friend";
-import NavBar from "./NavBar/NavBar";
-export { NavBar, Filter, Error, Loader, Model, UserCard, Friend };
+export { default as AccountPanel } from "./AccountPanel/AccountPanel";
+export { default as AddFriend } from "./AddFriend/AddFriend";
+export { default as Avatar } from "./Avatar/Avatar";
+export { default as Error } from "./Error/Error";
+export { default as Field } from "./Field/Field";
+export { default as Filter } from "./Filter/Filter";
+export { default as Friend } from "./Friend/Friend";
+export { default as Gate } from "./Gate/Gate";
+export { default as Icon } from "./Icon/Icon";
+export { default as Loader } from "./Loader/Loader";
+export { default as Model } from "./Model/Model";
+export { default as NavBar } from "./NavBar/NavBar";
+export { default as UserCard } from "./UserCard/UserCard";
