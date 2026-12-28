@@ -2,7 +2,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 
-import { AccountPanel, Avatar } from "..";
+import { AccountPanel, Avatar, Mark } from "..";
 import { useChatApp } from "../../Context/ChatAppContext";
 import { STATUS } from "../../Context/chatReducer";
 import Style from "./NavBar.module.css";
@@ -16,12 +16,16 @@ const NavBar = () => {
   const { pathname } = useRouter();
   const { status, account, userName } = useChatApp();
   const [showAccount, setShowAccount] = useState(false);
+  const [plays, setPlays] = useState(0);
   const isReady = status === STATUS.READY;
 
   return (
     <header className={Style.bar}>
       <Link href="/">
-        <a className={Style.wordmark}>ChatApp</a>
+        <a className={Style.wordmark} onPointerEnter={() => setPlays((count) => count + 1)}>
+          <Mark key={plays} />
+          Ostraka
+        </a>
       </Link>
       {isReady && (
         <>

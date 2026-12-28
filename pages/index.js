@@ -9,7 +9,7 @@ const ChatPage = () => {
   return (
     <>
       <Head>
-        <title>{total ? `(${total}) Chats` : "Chats"}</title>
+        <title>{total ? `(${total}) Chats | Ostraka` : "Chats | Ostraka"}</title>
       </Head>
       <Friend />
     </>

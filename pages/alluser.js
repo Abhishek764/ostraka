@@ -17,7 +17,7 @@ const AllUsersPage = () => {
   return (
     <main id="main" className={Style.page}>
       <Head>
-        <title>People</title>
+        <title>People | Ostraka</title>
       </Head>
       <header className={Style.head}>
         <h1>People with an account</h1>

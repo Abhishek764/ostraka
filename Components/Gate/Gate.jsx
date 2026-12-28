@@ -1,4 +1,4 @@
-import { Loader } from "..";
+import { Loader, Mark } from "..";
 import { ChainName, ChatAppAddress } from "../../Context/constants";
 import { useChatApp } from "../../Context/ChatAppContext";
 import { STATUS } from "../../Context/chatReducer";
@@ -14,7 +14,7 @@ const FACTS = [
 const screens = {
   [STATUS.NO_WALLET]: {
     title: "Install a wallet to start",
-    text: "ChatApp needs a browser wallet such as MetaMask. Install one, then reload this page.",
+    text: "Ostraka needs a browser wallet such as MetaMask. Install one, then reload this page.",
     action: () => (
       <a className="btn btn--primary" href="https://metamask.io/download/" target="_blank" rel="noreferrer">
         Install MetaMask
@@ -79,6 +79,7 @@ const Gate = ({ children }) => {
   return (
     <main id="main" className={Style.gate}>
       <section className={Style.step}>
+        <Mark size={88} />
         <h1>{title}</h1>
         <p className={Style.text}>{text}</p>
         {action(chat)}

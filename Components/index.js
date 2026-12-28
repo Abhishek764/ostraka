@@ -8,6 +8,7 @@ export { default as Friend } from "./Friend/Friend";
 export { default as Gate } from "./Gate/Gate";
 export { default as Icon } from "./Icon/Icon";
 export { default as Loader } from "./Loader/Loader";
+export { default as Mark } from "./Mark/Mark";
 export { default as Model } from "./Model/Model";
 export { default as NavBar } from "./NavBar/NavBar";
 export { default as UserCard } from "./UserCard/UserCard";

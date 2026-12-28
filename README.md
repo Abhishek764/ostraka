@@ -1,6 +1,8 @@
-# ChatApp
+# Ostraka
 
 Message friends from an Ethereum wallet. Accounts, friend lists and messages live in one Solidity contract; the front end is Next.js.
+
+Ostraka (OSS-tra-ka) are the broken pieces of pottery that ancient Greeks and Egyptians wrote short messages on. The contract and its files keep the name `ChatApp`.
 
 **Messages are public.** The contract stores plain text. Anyone can read it from the chain, and it cannot be deleted. Do not send anything private.
 
