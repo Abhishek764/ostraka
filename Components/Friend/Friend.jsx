@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
 
-import { AddFriend, Filter, Icon } from "..";
+import { AddFriend, Filter, Icon, Mark } from "..";
 import { useOstraka } from "../../Context/OstrakaContext";
 import { matchesQuery, sameAddress } from "../../Utils/format";
 import Card from "./Card/Card";
@@ -53,6 +53,7 @@ const Friend = () => {
         <Chat key={active.address} friend={active} />
       ) : (
         <section className={Style.none}>
+          <Mark size={120} />
           <h2>{friends.length ? "Pick a chat to read it" : "Add a friend to start a chat"}</h2>
           <p>New messages show up here on their own, usually within a few seconds of their block.</p>
         </section>

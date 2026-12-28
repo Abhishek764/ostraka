@@ -1,4 +1,4 @@
-import { Loader, Mark } from "..";
+import { Icon, Loader, Vessel } from "..";
 import { ChainName, OstrakaAddress } from "../../Context/constants";
 import { useOstraka } from "../../Context/OstrakaContext";
 import { STATUS } from "../../Context/chatReducer";
@@ -6,9 +6,9 @@ import CreateAccount from "./CreateAccount";
 import Style from "./Gate.module.css";
 
 const FACTS = [
-  ["Your wallet is the login", "No password and no email address."],
-  ["Each message is a transaction", "You approve it in your wallet and pay the gas."],
-  ["Anyone can read it, for good", "Nothing here is encrypted, and nothing can be deleted."],
+  ["wallet", "Your wallet is the login", "No password and no email address."],
+  ["block", "Each message is a transaction", "You approve it in your wallet and pay the gas."],
+  ["eye", "Anyone can read it, for good", "Nothing here is encrypted, and nothing can be deleted."],
 ];
 
 const screens = {
@@ -22,8 +22,8 @@ const screens = {
     ),
   },
   [STATUS.DISCONNECTED]: {
-    title: "Message friends from your wallet",
-    text: "Pick a name, add a friend by address and write to them.",
+    title: "Write it once. It stays.",
+    text: "Message friends from your Ethereum wallet. Every word is kept on the chain, in public.",
     action: ({ connectWallet, connecting }) => (
       <button type="button" className="btn btn--primary" onClick={connectWallet} disabled={connecting} aria-busy={connecting}>
         {connecting ? "Check your wallet…" : "Connect wallet"}
@@ -77,21 +77,26 @@ const Gate = ({ children }) => {
 
   const { title, text, action } = screens[chat.status];
   return (
-    <main id="main" className={Style.gate}>
-      <section className={Style.step}>
-        <Mark size={88} />
-        <h1>{title}</h1>
-        <p className={Style.text}>{text}</p>
-        {action(chat)}
-      </section>
-      <ul className={Style.facts} aria-label="Before you start">
-        {FACTS.map(([fact, detail]) => (
-          <li key={fact}>
-            <strong>{fact}</strong>
-            <span>{detail}</span>
-          </li>
-        ))}
-      </ul>
+    <main id="main" className={`${Style.gate} on-field`}>
+      <div className={Style.inner}>
+        <section className={Style.step}>
+          <h1 className={chat.status === STATUS.DISCONNECTED ? undefined : Style.long}>{title}</h1>
+          <p className={Style.text}>{text}</p>
+          {action(chat)}
+        </section>
+        <div className={Style.vessel}>
+          <Vessel />
+        </div>
+        <ul className={Style.facts} aria-label="Before you start">
+          {FACTS.map(([icon, fact, detail]) => (
+            <li key={fact}>
+              <Icon name={icon} size={24} />
+              <strong>{fact}</strong>
+              <span>{detail}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </main>
   );
 };

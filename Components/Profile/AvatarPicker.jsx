@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from "react";
-import { Avatar } from "..";
+import { Avatar, Icon } from "..";
 import { DESIGNS, NO_AVATAR, designToBytes, pictureToBytes } from "../../Utils/avatar";
 import { DesignMark } from "../Avatar/Avatar";
 import Style from "./Profile.module.css";
@@ -50,6 +50,7 @@ const AvatarPicker = ({ name, address, value, disabled, onChange }) => {
       </div>
       <input ref={fileRef} type="file" accept="image/*" hidden aria-label="Picture file" onChange={pickFile} />
       <button type="button" className="btn" onClick={() => fileRef.current.click()}>
+        <Icon name="picture" size={18} />
         Use a picture
       </button>
       <p className={error ? Style.error : Style.help} aria-live="polite">

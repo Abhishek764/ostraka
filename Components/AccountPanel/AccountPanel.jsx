@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Model, ProfileForm, ProfileHead } from "..";
+import { Icon, Model, ProfileForm, ProfileHead } from "..";
 import { ChainName, OstrakaAddress } from "../../Context/constants";
 import { useOstraka } from "../../Context/OstrakaContext";
 import CopyButton from "./CopyButton";
@@ -20,6 +20,7 @@ const AccountPanel = ({ onClose }) => {
     <Model title={userName} onClose={onClose}>
       <ProfileHead name={userName} address={account} />
       <button type="button" className="btn" onClick={() => setEditing(true)} disabled={!profiles[account]}>
+        <Icon name="edit" size={18} />
         Edit profile
       </button>
       <dl className={Style.facts}>

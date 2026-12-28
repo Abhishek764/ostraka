@@ -15,3 +15,4 @@ export { default as PersonPanel } from "./Profile/PersonPanel";
 export { default as ProfileForm } from "./Profile/ProfileForm";
 export { default as ProfileHead } from "./Profile/ProfileHead";
 export { default as UserCard } from "./UserCard/UserCard";
+export { default as Vessel } from "./Vessel/Vessel";

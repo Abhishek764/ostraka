@@ -2,14 +2,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 
-import { AccountPanel, Avatar, Mark } from "..";
+import { AccountPanel, Avatar, Icon, Mark } from "..";
 import { useOstraka } from "../../Context/OstrakaContext";
 import { STATUS } from "../../Context/chatReducer";
 import Style from "./NavBar.module.css";
 
 const DESTINATIONS = [
-  { href: "/", label: "Chats" },
-  { href: "/alluser", label: "People" },
+  { href: "/", label: "Chats", icon: "chats" },
+  { href: "/alluser", label: "People", icon: "people" },
 ];
 
 const NavBar = () => {
@@ -18,9 +18,10 @@ const NavBar = () => {
   const [showAccount, setShowAccount] = useState(false);
   const [plays, setPlays] = useState(0);
   const isReady = status === STATUS.READY;
+  const isGate = !isReady && status !== STATUS.STARTING;
 
   return (
-    <header className={Style.bar}>
+    <header className={`${Style.bar} ${isGate ? "on-field" : ""}`}>
       <Link href="/">
         <a className={Style.wordmark} onPointerEnter={() => setPlays((count) => count + 1)}>
           <Mark key={plays} />
@@ -30,9 +31,12 @@ const NavBar = () => {
       {isReady && (
         <>
           <nav className={Style.nav} aria-label="Main">
-            {DESTINATIONS.map(({ href, label }) => (
+            {DESTINATIONS.map(({ href, label, icon }) => (
               <Link key={href} href={href}>
-                <a aria-current={pathname === href ? "page" : undefined}>{label}</a>
+                <a aria-current={pathname === href ? "page" : undefined}>
+                  <Icon name={icon} />
+                  {label}
+                </a>
               </Link>
             ))}
           </nav>

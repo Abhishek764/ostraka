@@ -16,10 +16,18 @@
   --p-mon: oklch(85% 0.052 22); --p-tue: oklch(87.5% 0.058 64); --p-wed: oklch(91.5% 0.064 98); --p-thu: oklch(86.5% 0.075 160);
   --p-fri: oklch(87% 0.048 210); --p-sat: oklch(84% 0.045 270); --p-sun: oklch(84% 0.048 322);
   --light: oklch(99.4% 0.016 84); --glint: oklch(100% 0 0);
-  --font-display: "Schibsted Grotesk", ui-sans-serif, sans-serif; --font-body: "Instrument Sans", ui-sans-serif, sans-serif;
+  --font-display: "Clash Display", ui-sans-serif, sans-serif; --font-body: "Hanken Grotesk", ui-sans-serif, sans-serif;
   --font-outlier: "DM Mono", ui-monospace, monospace;
+  --color-field: oklch(28% 0.055 165); --color-field-ink: oklch(96% 0.02 95); --color-clay: oklch(72% 0.13 48); --color-clay-deep: oklch(66% 0.135 46);
   --radius-card: 14px; --radius-input: 10px; --radius-pill: 999px; --rule-hair: 1px;
   --shadow-card: 0 1px 2px oklch(30% 0.03 165 / 0.08), 0 24px 48px -24px oklch(40% 0.08 165 / 0.35);
   --shadow-lift: 0 1px 1px oklch(30% 0.03 165 / 0.10), 8px 18px 28px -14px oklch(36% 0.06 165 / 0.32), 18px 40px 60px -30px oklch(40% 0.08 165 / 0.30);
-  --tracking-display: -0.03em; --display-weight: 700;
+  --tracking-display: -0.01em; --display-weight: 600;
+}
+
+/* The dark green ground of the first screens. Controls inside keep their own shapes. */
+.on-field {
+  --color-ink-2: oklch(86% 0.03 150); --color-muted: oklch(78% 0.035 155); --color-rule: oklch(42% 0.055 165);
+  --color-error: oklch(80% 0.11 40); --color-focus: oklch(88% 0.09 60);
+  --color-accent: var(--color-clay); --color-accent-deep: var(--color-clay-deep); --color-accent-ink: var(--color-ink);
 }
