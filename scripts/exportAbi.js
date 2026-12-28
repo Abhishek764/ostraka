@@ -3,11 +3,11 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.join(__dirname, "..");
-const artifactPath = path.join(root, "artifacts/contracts/ChatApp.sol/ChatApp.json");
+const artifactPath = path.join(root, "artifacts/contracts/Ostraka.sol/Ostraka.json");
 const { contractName, abi } = JSON.parse(fs.readFileSync(artifactPath, "utf8"));
 
 fs.writeFileSync(
-  path.join(root, "Context/ChatApp.json"),
+  path.join(root, "Context/Ostraka.json"),
   `${JSON.stringify({ contractName, abi }, null, 2)}\n`
 );
-console.log(`Exported ${abi.length} ABI entries to Context/ChatApp.json`);
+console.log(`Exported ${abi.length} ABI entries to Context/Ostraka.json`);

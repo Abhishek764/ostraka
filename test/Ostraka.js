@@ -1,11 +1,11 @@
 const { loadFixture } = require("@nomicfoundation/hardhat-network-helpers");
 const { expect } = require("chai");
 
-describe("ChatApp", function () {
+describe("Ostraka", function () {
   async function deploy() {
     const [ana, ben, cy] = await ethers.getSigners();
-    const ChatApp = await ethers.getContractFactory("ChatApp");
-    return { chat: await ChatApp.deploy(), ana, ben, cy };
+    const Ostraka = await ethers.getContractFactory("Ostraka");
+    return { chat: await Ostraka.deploy(), ana, ben, cy };
   }
 
   async function deployWithFriends() {
@@ -43,6 +43,58 @@ describe("ChatApp", function () {
       const { chat, ana } = await loadFixture(deploy);
 
       await expect(chat.getUsername(ana.address)).to.be.revertedWith("User is not registered");
+    });
+  });
+
+  describe("profiles", function () {
+    const DESIGN = "0x03";
+    const picture = (size) => `0x${"ab".repeat(size)}`;
+
+    it("stores a new name, bio and avatar for the caller only", async function () {
+      const { chat, ana, ben } = await loadFixture(deployWithFriends);
+
+      await expect(chat.connect(ben).updateProfile("Benjamin", "Potter", true, DESIGN))
+        .to.emit(chat, "ProfileUpdated")
+        .withArgs(ben.address);
+
+      expect(await chat.getUsername(ben.address)).to.equal("Benjamin");
+      expect((await chat.getAllAppUser()).map(({ name }) => name)).to.deep.equal(["Ana", "Benjamin", "Cy"]);
+      const [ofAna, ofBen] = await chat.getProfiles([ana.address, ben.address]);
+      expect([ofAna.bio, ofAna.avatar]).to.deep.equal(["", "0x"]);
+      expect([ofBen.bio, ofBen.avatar]).to.deep.equal(["Potter", DESIGN]);
+    });
+
+    it("keeps the avatar when it is not replaced, and can clear it", async function () {
+      const { chat, ana } = await loadFixture(deployWithFriends);
+      const avatarOfAna = async () => (await chat.getProfiles([ana.address]))[0].avatar;
+
+      await chat.connect(ana).updateProfile("Ana", "", true, picture(2000));
+      await chat.connect(ana).updateProfile("Ana", "New bio", false, "0x");
+      expect(await avatarOfAna()).to.equal(picture(2000));
+
+      await chat.connect(ana).updateProfile("Ana", "New bio", true, "0x");
+      expect(await avatarOfAna()).to.equal("0x");
+    });
+
+    it("accepts the largest sizes and rejects anything over them", async function () {
+      const { chat, ana } = await loadFixture(deployWithFriends);
+      const update = (bio, avatar) => chat.connect(ana).updateProfile("Ana", bio, true, avatar);
+
+      await expect(update("b".repeat(480), picture(4096))).not.to.be.reverted;
+      await expect(update("b".repeat(481), "0x")).to.be.revertedWith("Bio is too long");
+      await expect(update("", picture(4097))).to.be.revertedWith("Avatar is too big");
+    });
+
+    it("rejects an empty name and a caller without an account", async function () {
+      const { chat, ana } = await loadFixture(deployWithFriends);
+      const stranger = (await ethers.getSigners())[5];
+
+      await expect(chat.connect(ana).updateProfile("", "", false, "0x")).to.be.revertedWith(
+        "Username cannot be empty"
+      );
+      await expect(chat.connect(stranger).updateProfile("X", "", false, "0x")).to.be.revertedWith(
+        "Create an account first"
+      );
     });
   });
 

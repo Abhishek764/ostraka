@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity >=0.7.0 <0.9.0;
 
-contract ChatApp {
+contract Ostraka {
     struct user {
         string name;
         friend[] friendList;
@@ -20,11 +20,23 @@ contract ChatApp {
         address accountAddress;
     }
 
+    struct Profile {
+        string bio;
+        // Empty: no avatar. One byte: the number of a ready-made design. Longer: an image file.
+        bytes avatar;
+    }
+
+    uint256 public constant MAX_BIO_BYTES = 480;
+    uint256 public constant MAX_AVATAR_BYTES = 4096;
+
     AllUserStruck[] getAllUsers;
+    mapping(address => uint256) userIndex;
+    mapping(address => Profile) profiles;
     mapping(address => user) userList;
     mapping(bytes32 => message[]) allMessages;
 
     event AccountCreated(address indexed account, string name);
+    event ProfileUpdated(address indexed account);
     event FriendAdded(address indexed from, address indexed to);
     event MessageSent(address indexed from, address indexed to);
 
@@ -36,6 +48,7 @@ contract ChatApp {
         require(checkUserExists(msg.sender) == false, "USER already Exist");
         require(bytes(name).length > 0, "Username cannot be empty");
         userList[msg.sender].name = name;
+        userIndex[msg.sender] = getAllUsers.length;
         getAllUsers.push(AllUserStruck(name, msg.sender));
         emit AccountCreated(msg.sender, name);
     }
@@ -43,6 +56,35 @@ contract ChatApp {
     function getUsername(address pubkey) external view returns (string memory) {
         require(checkUserExists(pubkey), "User is not registered");
         return userList[pubkey].name;
+    }
+
+    // Leaving the avatar out when it has not changed saves most of the gas.
+    function updateProfile(
+        string calldata name,
+        string calldata bio,
+        bool replaceAvatar,
+        bytes calldata avatar
+    ) external {
+        require(checkUserExists(msg.sender), "Create an account first");
+        require(bytes(name).length > 0, "Username cannot be empty");
+        require(bytes(bio).length <= MAX_BIO_BYTES, "Bio is too long");
+        require(avatar.length <= MAX_AVATAR_BYTES, "Avatar is too big");
+
+        userList[msg.sender].name = name;
+        getAllUsers[userIndex[msg.sender]].name = name;
+        profiles[msg.sender].bio = bio;
+        if (replaceAvatar) {
+            profiles[msg.sender].avatar = avatar;
+        }
+        emit ProfileUpdated(msg.sender);
+    }
+
+    function getProfiles(address[] calldata accounts) external view returns (Profile[] memory) {
+        Profile[] memory found = new Profile[](accounts.length);
+        for (uint256 i = 0; i < accounts.length; i++) {
+            found[i] = profiles[accounts[i]];
+        }
+        return found;
     }
 
     function addFriend(address friend_key, string calldata name) external {

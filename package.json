@@ -10,7 +10,7 @@
     "chain": "hardhat node",
     "compile": "hardhat compile && node scripts/exportAbi.js",
     "deploy": "hardhat run scripts/deploy.js --network localhost",
-    "test:contract": "hardhat test test/ChatApp.js",
+    "test:contract": "hardhat test test/Ostraka.js",
     "test:unit": "node --test tests/unit/*.test.mjs",
     "test": "npm run test:contract && npm run test:unit"
   },
