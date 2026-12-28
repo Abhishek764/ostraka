@@ -2,13 +2,14 @@
 
 Message friends from an Ethereum wallet. Accounts, friend lists and messages live in one Solidity contract; the front end is Next.js.
 
-Ostraka (OSS-tra-ka) are the broken pieces of pottery that ancient Greeks and Egyptians wrote short messages on. The contract and its files keep the name `ChatApp`.
+Ostraka (OSS-tra-ka) are the broken pieces of pottery that ancient Greeks and Egyptians wrote short messages on.
 
 **Messages are public.** The contract stores plain text. Anyone can read it from the chain, and it cannot be deleted. Do not send anything private.
 
 ## What it does
 
 - Create one named account per wallet, and add friends by address or from the People page
+- Set a name, a short bio and an avatar, all stored in the contract
 - Send messages and see replies arrive without reloading the page
 - Follow each message from wallet approval to its block, and retry it if it fails
 - See unread counts in the list and in the tab title
@@ -16,6 +17,18 @@ Ostraka (OSS-tra-ka) are the broken pieces of pottery that ancient Greeks and Eg
 - Download a chat as text
 - Keep unsent drafts and read positions in the browser
 - Get asked to switch when the wallet is on the wrong network
+
+## Profiles and gas
+
+An avatar is either one of eight designs or your own picture. The browser crops a picture to 96 by 96 pixels and compresses it to 4 KB or less before the contract stores it. Measured on a local Hardhat chain:
+
+| Saved | Gas |
+| --- | --- |
+| Short bio and a design | about 81,000 |
+| Short bio and a 1.5 KB picture | about 1.1 million |
+| Short bio and a 4 KB picture, the limit | about 3 million |
+
+Anyone can store any picture, and the app has no moderation. Replaced pictures stay in the chain's history.
 
 ## Run it locally
 
@@ -38,13 +51,13 @@ The local chain forgets everything when it stops. After a restart, deploy again 
 2. Run `npx hardhat run scripts/deploy.js --network <name>`.
 3. Copy `.env.example` to `.env.local`, fill in the contract address and network, then restart `npm run dev`.
 
-Live updates need the events in this version of the contract. An older deployment still works, but only shows new messages after a reload.
+The app needs this version of the contract, `Ostraka.sol`. Deploy it again if you have an older one; accounts and messages do not move across.
 
 ## Scripts
 
 | Command | What it does |
 | --- | --- |
-| `npm run compile` | Compiles the contract and copies its ABI to `Context/ChatApp.json` |
+| `npm run compile` | Compiles the contract and copies its ABI to `Context/Ostraka.json` |
 | `npm run test:contract` | Tests the contract |
 | `npm run test:unit` | Tests the front end's formatting, error and state logic |
 | `npm test` | Runs both |
