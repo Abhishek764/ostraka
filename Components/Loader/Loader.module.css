@@ -1,0 +1,4 @@
+.loader { display: grid; gap: var(--space-md); max-width: 420px; color: var(--color-ink-2); }
+.row { display: block; height: 60px; margin-bottom: var(--space-xs); border-radius: var(--radius-input); background: var(--color-paper-3); animation: breathe 1.6s var(--ease-in-out) infinite alternate; }
+@keyframes breathe { from { opacity: 1; } to { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .row { animation: none; } }

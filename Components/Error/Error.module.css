@@ -1,0 +1,10 @@
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-2xs) var(--gutter);
+  border-bottom: 1px solid var(--color-error);
+  background: var(--light);
+  color: var(--color-error);
+}
