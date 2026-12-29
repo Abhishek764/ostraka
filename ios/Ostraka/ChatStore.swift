@@ -101,6 +101,8 @@ final class ChatStore {
             if try await !chain.isDeployed() {
                 screen = .noContract
             } else if try await !chain.userExists() {
+                // Known before the screen shows, so it never starts on the wrong step.
+                balance = try await chain.balance()
                 screen = .needsAccount
             } else {
                 try await loadEverything(chain)

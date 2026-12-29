@@ -121,7 +121,9 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 else -> Screen.READY
             }
             if (screen == Screen.READY) loadEverything(chain)
-            current.update { it.copy(screen = screen) }
+            // Known before the screen shows, so it never starts on the wrong step.
+            val balance = if (screen == Screen.NEEDS_ACCOUNT) chain.balance() else null
+            current.update { it.copy(screen = screen, balance = balance) }
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {

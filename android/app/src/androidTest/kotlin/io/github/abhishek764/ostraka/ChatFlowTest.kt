@@ -71,6 +71,8 @@ class ChatFlowTest {
 
         app.onNode(hasContentDescription("Back to all chats")).performClick()
         waitFor(hasContentDescription("Your account"))
+        tap("Chats")
+        waitFor(hasText("Got it: Hello from Android"))
         keepScreenshot("4-chats")
 
         app.onNode(hasContentDescription("Your account")).performClick()

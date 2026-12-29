@@ -4,6 +4,9 @@
 set -euo pipefail
 APP=io.github.abhishek764.ostraka
 mkdir -p screenshots
+# A slow emulator complains about its own home screen, on top of the app.
+adb shell settings put global hide_error_dialogs 1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell am instrument -w "$APP.test/androidx.test.runner.AndroidJUnitRunner" | tee instrument.log || true

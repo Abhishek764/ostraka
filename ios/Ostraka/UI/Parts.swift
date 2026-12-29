@@ -25,7 +25,10 @@ struct CopyableAddress: View {
 
     var body: some View {
         HStack {
-            Text(address).font(.system(.subheadline, design: .monospaced)).accessibilityIdentifier("address")
+            // Zero-width spaces let it wrap anywhere. Without them iOS adds a hyphen that is not in the address.
+            Text(address.map(String.init).joined(separator: "\u{200B}"))
+                .font(.system(.subheadline, design: .monospaced))
+                .accessibilityLabel(address).accessibilityIdentifier("address")
             Spacer()
             Button {
                 UIPasteboard.general.string = address
