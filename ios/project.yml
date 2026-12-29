@@ -13,6 +13,13 @@ packages:
   web3swift:
     url: https://github.com/web3swift-team/web3swift.git
     exactVersion: 3.4.2
+  # web3swift brings these two along. The app also uses them itself.
+  BigInt:
+    url: https://github.com/attaswift/BigInt.git
+    minorVersion: 5.4.0
+  CryptoSwift:
+    url: https://github.com/krzyzanowskim/CryptoSwift.git
+    from: 1.5.1
 targets:
   Ostraka:
     type: application
@@ -20,6 +27,8 @@ targets:
     sources: [Ostraka]
     dependencies:
       - package: web3swift
+      - package: BigInt
+      - package: CryptoSwift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.abhishek764.ostraka
@@ -52,7 +61,11 @@ targets:
         buildPhase: resources
     dependencies:
       - target: Ostraka
+      # The tests run inside the app, which already contains these.
       - package: web3swift
+        link: false
+      - package: BigInt
+        link: false
     settings:
       base:
         GENERATE_INFOPLIST_FILE: true

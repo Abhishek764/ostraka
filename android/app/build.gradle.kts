@@ -25,6 +25,7 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "CONTRACT", "\"${setting("contract", "0x72241659c06f13469422417e567a6A498a38b06b")}\"")
         buildConfigField("String", "RPC_URL", "\"${setting("rpcUrl", "https://sepolia.base.org")}\"")
         buildConfigField("long", "CHAIN_ID", "${setting("chainId", "84532")}L")
@@ -71,6 +72,11 @@ dependencies {
     implementation("org.web3j:crypto:5.0.0")
 
     testImplementation("junit:junit:4.13.2")
+    androidTestImplementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
     // Android's own copy is an empty stub in unit tests.
     testImplementation("org.json:json:20250517")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
