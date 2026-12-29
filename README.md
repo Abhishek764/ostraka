@@ -58,6 +58,33 @@ For any other network, add it to `hardhat.config.js` first.
 
 The app needs this version of the contract, `Ostraka.sol`. Deploy it again if you have an older one; accounts and messages do not move across.
 
+## Phone apps
+
+`android/` holds the Android app (Kotlin, Jetpack Compose) and `ios/` the iPhone app (Swift, SwiftUI). Both do what the website does, except downloading a chat.
+
+Phones have no browser wallet, so each app makes its own. The recovery phrase stays on the phone, encrypted with an Android Keystore key or saved in the iOS Keychain. **Use these wallets for test ETH only.** Sending a message does not ask for approval first.
+
+**Android** needs Android 9 or later. To build it you need JDK 21 and the Android SDK:
+
+```bash
+cd android
+./gradlew installDebug       # puts the app on a connected phone or emulator
+./gradlew assembleRelease    # unsigned, unless android/keystore.properties names a key
+```
+
+`keystore.properties` has four lines: `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Git ignores it. Keep a copy of the key somewhere safe: Android only accepts updates signed with the same one.
+
+**iOS** needs iOS 17 or later, and a Mac with Xcode to build it:
+
+```bash
+brew install xcodegen
+cd ios && xcodegen generate && open Ostraka.xcodeproj
+```
+
+The network and the contract address are in `android/app/build.gradle.kts` and `ios/Ostraka/Config.swift`.
+
+GitHub Actions runs each app from an empty phone to a conversation, against a local chain. To do that yourself, run `npx hardhat node --port 8546`, then `node scripts/mobileTestChain.js`. That script also adds Bo, who answers every message.
+
 ## Scripts
 
 | Command | What it does |
@@ -67,8 +94,9 @@ The app needs this version of the contract, `Ostraka.sol`. Deploy it again if yo
 | `npm run test:unit` | Tests the front end's formatting, error and state logic |
 | `npm test` | Runs both |
 | `npm run build` | Builds the front end for production |
+| `npm run mobile:assets` | Copies drawings to the phone apps and rewrites their test vectors |
 
-Run `npm run compile` after every contract change.
+Run `npm run compile` after every contract change, then `npm run mobile:assets`.
 
 ## Where things are
 
@@ -79,14 +107,8 @@ Run `npm run compile` after every contract change.
 | `Utils/` | Wallet calls, formatting, error messages and local storage |
 | `Components/` | Interface parts, each with its own stylesheet |
 | `styles/tokens.css` | Colours, type, spacing and motion |
+| `android/`, `ios/` | The phone apps |
 
 ## Credits
-
-Built on the starter project by [The Blockchain Coders](https://www.theblockchaincoders.com/).
-
-- [Final source code of the original course](https://www.theblockchaincoders.com/sourceCode/blockchain-chat-dapp-project-source-code)
-- [Setup video](https://youtu.be/VI2DW5Ttupg?si=-ZyXK842Gionh1Xy)
-- [YouTube channel](https://www.youtube.com/@daulathussain)
-- [Support the creator](https://bit.ly/Support-Creator)
 
 Icons are from [Phosphor](https://phosphoricons.com) (MIT). Type is Clash Display from [Fontshare](https://www.fontshare.com/fonts/clash-display), with Hanken Grotesk and DM Mono from Google Fonts. The pot on the first screen is drawn in the browser with [three.js](https://threejs.org), which loads only there.

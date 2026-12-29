@@ -1,0 +1,77 @@
+name: Android
+
+on:
+  pull_request:
+    paths:
+      - android/**
+      - contracts/**
+      - tests/fixtures/mobile.json
+      - scripts/mobileTestChain.js
+      - scripts/testAndroidApp.sh
+      - .github/workflows/android.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci --no-audit --no-fund
+      # Read by the UI test only: the release build keeps its real settings.
+      - name: Build
+        run: |
+          npx hardhat compile
+          cd android
+          ./gradlew testDebugUnitTest assembleDebug assembleDebugAndroidTest --console=plain \
+            -Postraka.rpcUrl=http://10.0.2.2:8546 -Postraka.chainId=31337 \
+            -Postraka.contract=0x5FbDB2315678afecb367f032d93F642f64180aa3 '-Postraka.chainName=Hardhat local'
+          ./gradlew assembleRelease --console=plain
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" sign --ks ~/.android/debug.keystore \
+            --ks-pass pass:android --out ../release.apk app/build/outputs/apk/release/app-release-unsigned.apk
+      - name: Start a local chain
+        run: |
+          npx hardhat node --hostname 0.0.0.0 --port 8546 > chain.log 2>&1 &
+          npx wait-on@8 tcp:127.0.0.1:8546 --timeout 60000
+          node scripts/mobileTestChain.js > bo.log 2>&1 &
+      - name: Make room for the emulator
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          df -h /
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          emulator-boot-timeout: 300
+          script: ./scripts/testAndroidApp.sh
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: android-test-results
+          path: |
+            screenshots
+            *.log
+            logcat*.txt
+            android/app/build/reports

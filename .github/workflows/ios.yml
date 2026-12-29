@@ -1,0 +1,90 @@
+name: iOS
+
+# Mac runners are billed at a higher rate, so this only runs when the app can have changed.
+on:
+  pull_request:
+    paths:
+      - ios/**
+      - contracts/**
+      - tests/fixtures/mobile.json
+      - scripts/mobileTestChain.js
+      - .github/workflows/ios.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install tools
+        run: |
+          npm ci --no-audit --no-fund
+          brew install xcodegen
+      - name: Create the project
+        run: cd ios && xcodegen generate
+      - name: Start a local chain
+        run: |
+          npx hardhat compile
+          npx hardhat node --port 8546 > chain.log 2>&1 &
+          npx wait-on@8 tcp:127.0.0.1:8546 --timeout 60000
+          node scripts/mobileTestChain.js > bo.log 2>&1 &
+      - name: Test
+        run: |
+          set -o pipefail
+          xcodebuild test -project ios/Ostraka.xcodeproj -scheme Ostraka \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
+            -resultBundlePath test.xcresult CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- 2>&1 |
+            tee xcodebuild.log | grep -E 'error:|warning: .*ios/|Test Case|Executed|\*\* '
+      - name: Collect screenshots
+        if: always()
+        run: xcrun xcresulttool export attachments --path test.xcresult --output-path screenshots || true
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: ios-test-results
+          path: |
+            screenshots
+            xcodebuild.log
+            chain.log
+            bo.log
+
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Create the project
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+      # Unsigned: installing it on an iPhone needs an Apple account to sign it.
+      - name: Build for iPhone
+        run: |
+          set -o pipefail
+          xcodebuild archive -project ios/Ostraka.xcodeproj -scheme Ostraka -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath Ostraka.xcarchive CODE_SIGNING_ALLOWED=NO 2>&1 |
+            tee xcodebuild.log | grep -E 'error:|\*\* '
+          mkdir Payload
+          cp -R Ostraka.xcarchive/Products/Applications/Ostraka.app Payload/
+          zip -qry Ostraka-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ios-app
+          path: Ostraka-unsigned.ipa
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: ios-build-log
+          path: xcodebuild.log
