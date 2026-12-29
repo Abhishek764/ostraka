@@ -54,6 +54,8 @@ class ChatFlowTest {
 
         type("Your name", "Ada")
         tap("Create account")
+        // What turning the phone does. The account must still open once it is made.
+        app.activityRule.scenario.recreate()
         tap("Find people")
         waitFor(hasText("Bo"))
         app.runOnUiThread {

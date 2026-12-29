@@ -112,6 +112,7 @@ struct PersonSheet: View {
 
 struct AccountSheet: View {
     @Environment(ChatStore.self) private var store
+    @Environment(\.scenePhase) private var phase
     @State private var showsPhrase = false
 
     var body: some View {
@@ -125,7 +126,8 @@ struct AccountSheet: View {
             Section("Your address") { CopyableAddress(address: store.account) }
             Section("Network") { Text(Config.current.chainName) }
             Section {
-                if showsPhrase {
+                // Leaving the app hides it, so it is not in the picture the app switcher keeps.
+                if showsPhrase && phase == .active {
                     Text(store.recoveryPhrase).font(.system(.body, design: .monospaced)).textSelection(.enabled)
                         .accessibilityIdentifier("phrase")
                 }

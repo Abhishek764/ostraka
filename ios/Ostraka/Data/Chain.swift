@@ -40,10 +40,15 @@ final class Chain: @unchecked Sendable {
     // Keeps one response small enough for a node when many people have pictures.
     private static let profilesPerCall = 25
     private static let receiptChecks = 60
-    private static let receiptWait = Duration.milliseconds(1500)
+    private let receiptWait: Duration
+    // A public address is many machines, and some lag. Looking back a little finds what one of them missed.
+    private static let blocksLookedBack: BigUInt = 5
 
-    init(node: Node, contract: String, chainID: UInt64, wallet: Wallet) {
+    init(
+        node: Node, contract: String, chainID: UInt64, wallet: Wallet, receiptWait: Duration = .milliseconds(1500)
+    ) {
         self.node = node
+        self.receiptWait = receiptWait
         self.contract = contract
         self.chainID = chainID
         self.wallet = wallet
@@ -88,9 +93,11 @@ final class Chain: @unchecked Sendable {
         return found
     }
 
-    /// What the contract announced between two blocks, both included.
-    func news(from: BigUInt, to: BigUInt) async throws -> News {
-        let filter = ["address": contract, "fromBlock": from.quantity, "toBlock": to.quantity]
+    /// What the contract announced after the last block seen, up to the newest one.
+    func news(after lastSeen: BigUInt, upTo newest: BigUInt) async throws -> News {
+        let next = lastSeen + 1
+        let from = next > Self.blocksLookedBack ? next - Self.blocksLookedBack : 0
+        let filter = ["address": contract, "fromBlock": from.quantity, "toBlock": newest.quantity]
         guard let logs = try await node.request("eth_getLogs", [filter]) as? [[String: Any]] else {
             throw NodeError(message: "The node did not answer with logs")
         }
@@ -145,30 +152,34 @@ final class Chain: @unchecked Sendable {
             nonce: nonce, gasPrice: withHeadroom(gasPrice), gasLimit: withHeadroom(gas), to: contract, data: data,
             chainID: chainID
         )
+        let answer: Any?
         do {
-            let hash = try await node.request("eth_sendRawTransaction", [signed.hex]) as? String
-            nextNonce = nonce + 1
-            guard let hash else { throw UnconfirmedError() }
-            return hash
-        } catch is URLError {
+            answer = try await node.request("eth_sendRawTransaction", [signed.hex])
+        } catch let refusal as NodeError {
+            throw refusal
+        } catch {
+            // No connection or a garbled answer. The transaction may still have arrived.
             throw UnconfirmedError()
         }
+        guard let hash = answer as? String else { throw UnconfirmedError() }
+        nextNonce = nonce + 1
+        return hash
     }
 
     private func waitForBlock(_ hash: String) async throws {
         for _ in 0..<Self.receiptChecks {
-            do {
-                if let receipt = try await node.request("eth_getTransactionReceipt", [hash]) as? [String: Any] {
-                    guard receipt["status"] as? String == "0x1" else {
-                        throw NodeError(message: "The contract refused the transaction")
-                    }
-                    return
+            // It is already sent, so a failed look says nothing about it. Look again.
+            let answer = try? await node.request("eth_getTransactionReceipt", [hash])
+            if let receipt = answer as? [String: Any] {
+                guard receipt["status"] as? String == "0x1" else {
+                    throw NodeError(message: "The contract refused the transaction")
                 }
-            } catch is URLError {
-                // The connection may come back before the checks run out.
+                return
             }
-            try await Task.sleep(for: Self.receiptWait)
+            try await Task.sleep(for: receiptWait)
         }
+        // It may be lost for good. Counting on from it would block every later transaction.
+        try await sending.run { self.nextNonce = 0 }
         throw UnconfirmedError()
     }
 

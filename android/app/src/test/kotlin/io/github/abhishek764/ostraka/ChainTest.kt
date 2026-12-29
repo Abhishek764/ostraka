@@ -18,6 +18,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -164,6 +165,34 @@ class ChainTest {
         assertTrue(error is UnconfirmedException)
     }
 
+    @Test fun `does not claim a message failed when the answer to sending was garbled`() = runTest {
+        val node = FakeNode().apply { failure = JSONException("Not JSON") }
+        val error = runCatching { chain(node).sendMessage(friend, "hi") {} }.exceptionOrNull()
+        assertTrue(error is UnconfirmedException)
+    }
+
+    @Test fun `keeps waiting for a block when the node refuses one look`() = runTest {
+        var looks = 0
+        val node = Node { method, params ->
+            if (method == "eth_getTransactionReceipt" && ++looks == 1) throw NodeException("over rate limit")
+            FakeNode().request(method, params)
+        }
+        chain(node).sendMessage(friend, "hi") {}
+        assertEquals(2, looks)
+    }
+
+    @Test fun `trusts the node's nonce again after a transaction got lost`() = runTest {
+        var isLost = true
+        val fake = FakeNode()
+        val chain = chain(Node { method, params ->
+            if (method == "eth_getTransactionReceipt" && isLost) null else fake.request(method, params)
+        })
+        assertTrue(runCatching { chain.sendMessage(friend, "hi") {} }.exceptionOrNull() is UnconfirmedException)
+        isLost = false
+        chain.sendMessage(friend, "hi") {}
+        assertEquals(listOf(5, 5), fake.sent.map { TransactionDecoder.decode(it).nonce.toInt() })
+    }
+
     @Test fun `reports a transaction the contract refused`() = runTest {
         val node = FakeNode(mapOf("eth_getTransactionReceipt" to JSONObject().put("status", "0x0")))
         val error = runCatching { chain(node).createAccount("Ada") }.exceptionOrNull()
@@ -185,6 +214,17 @@ class ChainTest {
         assertEquals(News(people = false, chats = true), news(logs("FriendAdded", me, friend)))
         assertEquals(News(people = false, chats = false), news(logs("MessageSent", friend, contract)))
         assertEquals(News(people = false, chats = false), news(FakeNode(mapOf("eth_getLogs" to JSONArray()))))
+    }
+
+    @Test fun `looks back a few blocks for news a slow node missed`() = runTest {
+        val from = mutableListOf<String>()
+        val chain = chain(Node { _, params ->
+            from += (params.first() as JSONObject).getString("fromBlock")
+            JSONArray()
+        })
+        chain.news(100.toBigInteger(), 101.toBigInteger())
+        chain.news(2.toBigInteger(), 3.toBigInteger())
+        assertEquals(listOf("0x60", "0x0"), from)
     }
 
     @Test fun `knows when the contract is missing`() = runTest {

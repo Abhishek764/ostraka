@@ -4,13 +4,14 @@ import io.github.abhishek764.ostraka.eth.Abi
 import io.github.abhishek764.ostraka.eth.AbiReader
 import io.github.abhishek764.ostraka.eth.Arg
 import io.github.abhishek764.ostraka.eth.Node
+import io.github.abhishek764.ostraka.eth.NodeException
 import io.github.abhishek764.ostraka.eth.Wallet
 import io.github.abhishek764.ostraka.eth.fromQuantity
 import io.github.abhishek764.ostraka.eth.hexToBytes
 import io.github.abhishek764.ostraka.eth.toHex
 import io.github.abhishek764.ostraka.eth.toQuantity
-import java.io.IOException
 import java.math.BigInteger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -21,6 +22,8 @@ import org.json.JSONObject
 private const val PROFILES_PER_CALL = 25
 private const val RECEIPT_CHECKS = 60
 private const val RECEIPT_WAIT_MS = 1_500L
+// A public address is many machines, and some lag. Looking back a little finds what one of them missed.
+private val BLOCKS_LOOKED_BACK = 5.toBigInteger()
 
 /** The transaction left the phone, but nothing shows whether a block took it. */
 class UnconfirmedException(cause: Throwable? = null) : Exception("No confirmation came back", cause)
@@ -65,10 +68,11 @@ class Chain(
     suspend fun blockNumber(): BigInteger =
         (node.request("eth_blockNumber", emptyList()) as String).fromQuantity()
 
-    /** What the contract announced between two blocks, both included. */
-    suspend fun news(from: BigInteger, to: BigInteger): News {
+    /** What the contract announced after the last block seen, up to the newest one. */
+    suspend fun news(lastSeen: BigInteger, newest: BigInteger): News {
+        val from = (lastSeen + BigInteger.ONE - BLOCKS_LOOKED_BACK).max(BigInteger.ZERO)
         val filter = JSONObject()
-            .put("address", contract).put("fromBlock", from.toQuantity()).put("toBlock", to.toQuantity())
+            .put("address", contract).put("fromBlock", from.toQuantity()).put("toBlock", newest.toQuantity())
         val logs = node.request("eth_getLogs", listOf(filter)) as JSONArray
         val events = List(logs.length()) { index ->
             val topics = logs.getJSONObject(index).getJSONArray("topics")
@@ -116,7 +120,12 @@ class Chain(
         val signed = wallet.sign(nonce, withHeadroom(gasPrice), withHeadroom(gas), contract, data, chainId)
         val hash = try {
             node.request("eth_sendRawTransaction", listOf(signed.toHex())) as String
-        } catch (cause: IOException) {
+        } catch (error: CancellationException) {
+            throw error
+        } catch (refusal: NodeException) {
+            throw refusal
+        } catch (cause: Exception) {
+            // No connection or a garbled answer. The transaction may still have arrived.
             throw UnconfirmedException(cause)
         }
         nextNonce = nonce + BigInteger.ONE
@@ -127,8 +136,10 @@ class Chain(
         repeat(RECEIPT_CHECKS) {
             val receipt = try {
                 node.request("eth_getTransactionReceipt", listOf(hash)) as JSONObject?
-            } catch (_: IOException) {
-                null // The connection may come back before the checks run out.
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                null // It is already sent, so a failed look says nothing about it. Look again.
             }
             if (receipt != null) {
                 check(receipt.getString("status") == "0x1") { "The contract refused the transaction" }
@@ -136,6 +147,8 @@ class Chain(
             }
             delay(RECEIPT_WAIT_MS)
         }
+        // It may be lost for good. Counting on from it would block every later transaction.
+        sending.withLock { nextNonce = BigInteger.ZERO }
         throw UnconfirmedException()
     }
 

@@ -21,7 +21,11 @@ private final class FakeNode: Node, @unchecked Sendable {
     private let lock = NSLock()
     private(set) var calls: [String] = []
     private(set) var sent: [String] = []
+    private(set) var searchedFrom: [String] = []
     var failure: Error?
+    /// What the next looks for a receipt meet, before the normal answer.
+    var failedLooks = 0
+    var isLosingTransactions = false
 
     init(_ answers: [String: Any] = [:]) { self.answers = answers }
 
@@ -32,6 +36,14 @@ private final class FakeNode: Node, @unchecked Sendable {
                 if let failure { throw failure }
                 sent.append(params[0] as! String)
                 return "0xabc"
+            }
+            if let from = (params.first as? [String: String])?["fromBlock"] { searchedFrom.append(from) }
+            if method == "eth_getTransactionReceipt" {
+                if isLosingTransactions { return nil }
+                if failedLooks > 0 {
+                    failedLooks -= 1
+                    throw NodeError(message: "over rate limit")
+                }
             }
             if let answer = answers[method] { return answer }
             switch method {
@@ -47,7 +59,9 @@ private final class FakeNode: Node, @unchecked Sendable {
     }
 }
 
-private func chain(_ node: Node) -> Chain { Chain(node: node, contract: contract, chainID: 84532, wallet: wallet) }
+private func chain(_ node: Node) -> Chain {
+    Chain(node: node, contract: contract, chainID: 84532, wallet: wallet, receiptWait: .milliseconds(1))
+}
 private func reading(_ result: String) -> FakeNode { FakeNode(["eth_call": vector("results", result)]) }
 
 private func failure(of work: () async throws -> Void) async -> Error? {
@@ -164,6 +178,37 @@ final class ChainTests: XCTestCase {
         XCTAssertTrue(error is UnconfirmedError)
     }
 
+    func testDoesNotClaimAMessageFailedWhenTheAnswerToSendingWasGarbled() async {
+        let node = FakeNode()
+        node.failure = CocoaError(.propertyListReadCorrupt)
+        let error = await failure { try await chain(node).sendMessage(to: friend, "hi") {} }
+        XCTAssertTrue(error is UnconfirmedError)
+    }
+
+    func testKeepsWaitingForABlockWhenTheNodeRefusesOneLook() async throws {
+        let node = FakeNode()
+        node.failedLooks = 1
+        try await chain(node).sendMessage(to: friend, "hi") {}
+        XCTAssertEqual(node.failedLooks, 0)
+    }
+
+    func testTrustsTheNodesNonceAgainAfterATransactionGotLost() async throws {
+        let node = FakeNode(), chain = chain(node)
+        node.isLosingTransactions = true
+        let error = await failure { try await chain.sendMessage(to: friend, "hi") {} }
+        XCTAssertTrue(error is UnconfirmedError)
+        node.isLosingTransactions = false
+        try await chain.sendMessage(to: friend, "hi") {}
+        XCTAssertEqual(node.nonces, [5, 5])
+    }
+
+    func testLooksBackAFewBlocksForNewsASlowNodeMissed() async throws {
+        let node = FakeNode(["eth_getLogs": [[String: Any]]()])
+        _ = try await chain(node).news(after: 100, upTo: 101)
+        _ = try await chain(node).news(after: 2, upTo: 3)
+        XCTAssertEqual(node.searchedFrom, ["0x60", "0x0"])
+    }
+
     func testReportsATransactionTheContractRefused() async {
         let node = FakeNode(["eth_getTransactionReceipt": ["status": "0x0"]])
         let error = await failure { try await chain(node).createAccount(name: "Ada") }
@@ -174,7 +219,7 @@ final class ChainTests: XCTestCase {
         func topic(_ address: String) -> String { "0x" + String(repeating: "0", count: 24) + address.dropFirst(2).lowercased() }
         func news(_ event: String, _ parties: String...) async throws -> News {
             let log = ["topics": [vector("topics", event)] + parties.map(topic)]
-            return try await chain(FakeNode(["eth_getLogs": [log]])).news(from: 1, to: 2)
+            return try await chain(FakeNode(["eth_getLogs": [log]])).news(after: 1, upTo: 2)
         }
         let created = try await news("AccountCreated", friend)
         XCTAssertEqual(created, News(people: true, chats: false))

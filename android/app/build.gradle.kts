@@ -23,8 +23,8 @@ android {
         applicationId = "io.github.abhishek764.ostraka"
         minSdk = 28
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "CONTRACT", "\"${setting("contract", "0x72241659c06f13469422417e567a6A498a38b06b")}\"")
         buildConfigField("String", "RPC_URL", "\"${setting("rpcUrl", "https://sepolia.base.org")}\"")

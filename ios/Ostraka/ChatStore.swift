@@ -136,7 +136,7 @@ final class ChatStore {
         let newest = try await chain.blockNumber()
         guard newest > lastBlock else { return }
         if newest - lastBlock > Self.maxBlocksSearched { return try await loadEverything(chain) }
-        let news = try await chain.news(from: lastBlock + 1, to: newest)
+        let news = try await chain.news(after: lastBlock, upTo: newest)
         if news.people { try await loadPeople(chain) }
         if news.chats { try await loadChats(chain) }
         lastBlock = newest
@@ -222,6 +222,8 @@ final class ChatStore {
     }
 
     func retry(_ message: Outgoing, to friend: String) {
+        // A second quick tap would send it twice, for good.
+        guard case .failed = outbox[friend]?.first(where: { $0.id == message.id })?.stage else { return }
         setStage(.signing, of: message, to: friend)
         Task { await deliver(message, to: friend) }
     }

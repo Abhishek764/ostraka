@@ -90,12 +90,17 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    suspend fun createWallet() = keep(withContext(Dispatchers.Default) { Wallet.create() })
+    /** Finishes the work even when the screen that asked for it goes away, as when the phone turns. */
+    private suspend fun outlive(work: suspend () -> Unit) = viewModelScope.async { work() }.await()
 
-    suspend fun restoreWallet(phrase: String) = keep(
-        withContext(Dispatchers.Default) { Wallet.restore(phrase) }
-            ?: throw Exception("Those words are not a recovery phrase. Check each word and their order.")
-    )
+    suspend fun createWallet() = outlive { keep(withContext(Dispatchers.Default) { Wallet.create() }) }
+
+    suspend fun restoreWallet(phrase: String) = outlive {
+        keep(
+            withContext(Dispatchers.Default) { Wallet.restore(phrase) }
+                ?: throw Exception("Those words are not a recovery phrase. Check each word and their order.")
+        )
+    }
 
     private suspend fun keep(made: Wallet) {
         withContext(Dispatchers.IO) {
@@ -157,7 +162,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         val newest = chain.blockNumber()
         if (newest <= lastBlock) return
         if (newest - lastBlock > MAX_BLOCKS_SEARCHED) return loadEverything(chain)
-        val news = chain.news(lastBlock + BigInteger.ONE, newest)
+        val news = chain.news(lastBlock, newest)
         if (news.people) loadPeople(chain)
         if (news.chats) loadChats(chain)
         lastBlock = newest
@@ -173,13 +178,13 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         lastBlock = newest
     }
 
-    private suspend fun loadPeople(chain: Chain) {
+    private suspend fun loadPeople(chain: Chain) = withContext(Dispatchers.Default) {
         val users = chain.users()
         val profiles = chain.profiles(users.map { it.address })
         current.update { it.copy(users = users, profiles = profiles) }
     }
 
-    private suspend fun loadChats(chain: Chain) {
+    private suspend fun loadChats(chain: Chain) = withContext(Dispatchers.Default) {
         val friends = chain.friends()
         val loaded = coroutineScope {
             friends.map { async { it.address to chain.messages(it.address) } }.awaitAll()
@@ -194,17 +199,17 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    suspend fun createAccount(name: String) {
+    suspend fun createAccount(name: String) = outlive {
         perform("The account was not created. Try again.") { createAccount(name) }
         connect()
     }
 
-    suspend fun addFriend(address: String, name: String) {
+    suspend fun addFriend(address: String, name: String) = outlive {
         perform("The friend was not added. Try again.") { addFriend(address, name) }
         refresh { loadChats(it) }
     }
 
-    suspend fun saveProfile(name: String, bio: String, avatar: ByteArray?) {
+    suspend fun saveProfile(name: String, bio: String, avatar: ByteArray?) = outlive {
         perform("The profile was not saved. Try again.") { updateProfile(name, bio, avatar) }
         refresh { loadPeople(it) }
     }
@@ -240,6 +245,9 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun retry(friend: String, message: Outgoing) {
+        // A second quick tap would send it twice, for good.
+        val stored = current.value.outbox[friend]?.firstOrNull { it.id == message.id }
+        if (stored?.stage != Stage.FAILED) return
         replace(friend, message.copy(stage = Stage.SIGNING, error = ""))
         deliver(friend, message)
     }
