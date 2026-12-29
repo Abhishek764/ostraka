@@ -50,6 +50,10 @@ jobs:
           npx hardhat node --hostname 0.0.0.0 --port 8546 > chain.log 2>&1 &
           npx wait-on@8 tcp:127.0.0.1:8546 --timeout 60000
           node scripts/mobileTestChain.js > bo.log 2>&1 &
+      - name: Make room for the emulator
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          df -h /
       - name: Allow hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
@@ -60,8 +64,6 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_7
-          # The default disk does not fit on GitHub's machine.
-          disk-size: 4096M
           emulator-boot-timeout: 300
           script: ./scripts/testAndroidApp.sh
       - uses: actions/upload-artifact@v5
