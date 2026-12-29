@@ -1,0 +1,5 @@
+# XcodeGen writes the project from project.yml
+Ostraka.xcodeproj/
+build/
+DerivedData/
+xcuserdata/
