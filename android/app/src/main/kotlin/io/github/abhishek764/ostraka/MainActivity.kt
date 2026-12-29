@@ -23,9 +23,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by chat.state.collectAsStateWithLifecycle()
             LaunchedEffect(Unit) { repeatOnLifecycle(Lifecycle.State.STARTED) { chat.watch() } }
-            OstrakaTheme {
-                if (state.screen == Screen.READY) Home(state, chat) else Gate(state, chat)
-            }
+            // Side by side, not nested: each theme sets the status bar colour when it appears.
+            if (state.screen == Screen.READY) OstrakaTheme { Home(state, chat) } else Gate(state, chat)
         }
     }
 }

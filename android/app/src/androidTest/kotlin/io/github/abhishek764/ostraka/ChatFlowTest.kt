@@ -14,6 +14,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.core.view.WindowCompat
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.abhishek764.ostraka.data.KeystorePhraseStore
 import io.github.abhishek764.ostraka.eth.HttpNode
@@ -21,6 +22,7 @@ import io.github.abhishek764.ostraka.eth.Wallet
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -54,6 +56,10 @@ class ChatFlowTest {
         tap("Create account")
         tap("Find people")
         waitFor(hasText("Bo"))
+        app.runOnUiThread {
+            val bars = WindowCompat.getInsetsController(app.activity.window, app.activity.window.decorView)
+            assertTrue("The clock is white on a light screen", bars.isAppearanceLightStatusBars)
+        }
         keepScreenshot("2-people")
         tap("Add friend")
         waitFor(hasText("Add a friend"))
