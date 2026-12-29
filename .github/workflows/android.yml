@@ -60,6 +60,9 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_7
+          # The default disk does not fit on GitHub's machine.
+          disk-size: 4096M
+          emulator-boot-timeout: 300
           script: ./scripts/testAndroidApp.sh
       - uses: actions/upload-artifact@v5
         if: always()

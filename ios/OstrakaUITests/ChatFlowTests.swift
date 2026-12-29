@@ -2,11 +2,12 @@ import XCTest
 
 /// Drives the real app against a local Hardhat chain that already has Bo on it.
 /// `scripts/mobileTestChain.js` starts that chain.
+@MainActor
 final class ChatFlowTests: XCTestCase {
     private static let node = "http://127.0.0.1:8546"
     private let app = XCUIApplication()
 
-    override func setUp() {
+    override func setUp() async throws {
         continueAfterFailure = false
         app.launchEnvironment = [
             "OSTRAKA_RPC_URL": Self.node,
