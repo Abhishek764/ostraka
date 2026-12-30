@@ -1,0 +1,19 @@
+name: Bug report
+description: Something does not work
+labels: [bug]
+body:
+  - type: dropdown
+    attributes:
+      label: Where
+      options: [Website, Android, iOS, Contract]
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: What happened, and what did you expect?
+      description: Never paste a private key or a recovery phrase.
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Steps to make it happen }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Browser and wallet, or phone and system version }

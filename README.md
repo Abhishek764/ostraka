@@ -1,6 +1,16 @@
+<img src="public/social.png" alt="Ostraka: chat where every message is an Ethereum transaction. The Android and iPhone apps are shown side by side.">
+
 # Ostraka
 
-Message friends from an Ethereum wallet. Accounts, friend lists and messages live in one Solidity contract; the front end is Next.js.
+[![Web](https://github.com/Abhishek764/ostraka/actions/workflows/web.yml/badge.svg)](https://github.com/Abhishek764/ostraka/actions/workflows/web.yml)
+[![Release](https://img.shields.io/github/v/release/Abhishek764/ostraka?include_prereleases)](https://github.com/Abhishek764/ostraka/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+Message friends from an Ethereum wallet. Accounts, friend lists and messages live in one Solidity contract, with no server and no database. Use it from the website (Next.js), the Android app (Kotlin) or the iPhone app (Swift).
+
+[Website](https://ostraka-two.vercel.app) · [Download the apps](https://github.com/Abhishek764/ostraka/releases) · [Run it locally](#run-it-locally) · [Contribute](CONTRIBUTING.md)
+
+> **Status:** the contract is not on Base Sepolia yet, so the website and the released apps cannot chat. Everything works on a local chain.
 
 Ostraka (OSS-tra-ka) are the broken pieces of pottery that ancient Greeks and Egyptians wrote short messages on.
 
@@ -60,6 +70,8 @@ The app needs this version of the contract, `Ostraka.sol`. Deploy it again if yo
 
 ## Phone apps
 
+<img src="docs/apps.png" alt="Four screens: the Android welcome page and a chat, then the iPhone People page and profile editor.">
+
 `android/` holds the Android app (Kotlin, Jetpack Compose) and `ios/` the iPhone app (Swift, SwiftUI). Both do what the website does, except downloading a chat.
 
 Phones have no browser wallet, so each app makes its own. The recovery phrase stays on the phone, encrypted with an Android Keystore key or saved in the iOS Keychain. **Use these wallets for test ETH only.** Sending a message does not ask for approval first.
@@ -109,6 +121,16 @@ Run `npm run compile` after every contract change, then `npm run mobile:assets`.
 | `styles/tokens.css` | Colours, type, spacing and motion |
 | `android/`, `ios/` | The phone apps |
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as [SECURITY.md](SECURITY.md) describes.
+
+## License
+
+[MIT](LICENSE). The bundled Android fonts keep their own licence, the SIL Open Font License, in `android/licenses/`.
+
 ## Credits
+
+The contract began as an MIT-licensed tutorial contract.
 
 Icons are from [Phosphor](https://phosphoricons.com) (MIT). Type is Clash Display from [Fontshare](https://www.fontshare.com/fonts/clash-display), with Hanken Grotesk and DM Mono from Google Fonts. The pot on the first screen is drawn in the browser with [three.js](https://threejs.org), which loads only there.
