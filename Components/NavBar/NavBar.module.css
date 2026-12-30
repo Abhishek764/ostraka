@@ -2,23 +2,28 @@
   display: flex;
   align-items: center;
   gap: var(--space-lg);
+  position: sticky;
+  top: var(--glass-gap);
+  z-index: var(--z-sticky-nav);
   flex-shrink: 0;
-  height: 64px;
-  padding-inline: var(--space-lg);
-  border-bottom: 1px solid var(--color-rule);
+  height: var(--bar-height);
+  margin: var(--glass-gap) var(--glass-gap) 0;
+  padding-inline: var(--space-lg) var(--space-xs);
+  border-radius: var(--radius-pill);
 }
 .wordmark { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; font: 600 var(--text-lg) / 1 var(--font-display); letter-spacing: var(--tracking-display); text-decoration: none; }
 .wordmark:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
 .nav { display: flex; gap: var(--space-2xs); }
-.nav a { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; padding-inline: var(--space-sm); border-radius: var(--radius-input); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.nav a { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; padding-inline: var(--space-md); border-radius: var(--radius-pill); font-weight: 500; text-decoration: none; white-space: nowrap; }
 .nav a:hover { background: var(--color-paper-3); }
 .nav a:active { transform: translateY(1px); }
 .nav a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
-.nav a[aria-current="page"] { background: var(--color-accent-soft); }
+.nav a[aria-current="page"] { background: var(--color-accent-soft); box-shadow: var(--glass-rim); }
 .account { display: flex; align-items: center; gap: var(--space-sm); min-width: 44px; margin-left: auto; padding: 0; border: 0; border-radius: var(--radius-input); background: none; color: inherit; font-weight: 500; cursor: pointer; }
+.account > :not(.name) { border-radius: var(--radius-pill); }
 .account:hover .name { text-decoration: underline; }
 .account:active { transform: translateY(1px); }
 .account:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .account:disabled { opacity: 0.55; cursor: not-allowed; }
 .name { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 40rem) { .bar { gap: var(--space-xs); padding-inline: var(--space-md); } .name { display: none; } .nav svg { display: none; } }
+@media (max-width: 40rem) { .bar { gap: var(--space-xs); padding-inline: var(--space-md) var(--space-xs); } .name { display: none; } .nav svg { display: none; } }

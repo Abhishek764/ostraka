@@ -31,6 +31,23 @@ const useMarkRead = (address, count) => {
   }, [address, count, markRead]);
 };
 
+/** Tells the log how tall the glass docks over it are, so they never hide the first or last message. */
+const useDockHeights = () => {
+  const topRef = useRef(null);
+  const bottomRef = useRef(null);
+  useEffect(() => {
+    const docks = { "--dock-top": topRef.current, "--dock-bottom": bottomRef.current };
+    const measure = () =>
+      Object.entries(docks).forEach(([name, dock]) =>
+        dock.parentElement.style.setProperty(name, `${dock.offsetHeight}px`)
+      );
+    const observer = new ResizeObserver(measure);
+    Object.values(docks).forEach((dock) => observer.observe(dock));
+    return () => observer.disconnect();
+  }, []);
+  return { topRef, bottomRef };
+};
+
 const EmptyLine = ({ hasMessages, search, name }) => (
   <p className={Style.empty}>
     {hasMessages ? `No message contains “${search}”.` : `Nothing here yet. Write the first message to ${name}.`}
@@ -43,6 +60,7 @@ const Chat = ({ friend }) => {
   const [showPerson, setShowPerson] = useState(false);
   const [search, setSearch] = useState("");
   const logRef = useRef(null);
+  const { topRef, bottomRef } = useDockHeights();
 
   const messages = conversations[friend.address] || [];
   const pending = search ? [] : outbox[friend.address] || [];
@@ -68,34 +86,36 @@ const Chat = ({ friend }) => {
   };
 
   return (
-    <section className={Style.chat} aria-label={`Chat with ${friend.name}`}>
-      <header className={Style.head}>
-        <Link href="/">
-          <a className={`icon-btn ${Style.back}`} aria-label="Back to all chats">
-            <Icon name="back" />
-          </a>
-        </Link>
-        <button type="button" className={Style.person} onClick={() => setShowPerson(true)} aria-label={`Profile of ${friend.name}`} title="View profile">
-          <Avatar name={friend.name} address={friend.address} />
-        </button>
-        <div className={Style.who}>
-          <h2>{friend.name}</h2>
-          <p className={`address ${Style.address}`}>{shortAddress(friend.address)}</p>
-        </div>
-        <CopyButton value={friend.address} />
-        <button type="button" className="icon-btn" aria-pressed={searching} onClick={toggleSearch} aria-label="Search this chat" title="Search this chat">
-          <Icon name="search" />
-        </button>
-        <button type="button" className="icon-btn" onClick={exportChat} disabled={!messages.length} aria-label="Download as text" title="Download as text">
-          <Icon name="download" />
-        </button>
-      </header>
+    <section className={`glass-under ${Style.chat}`} aria-label={`Chat with ${friend.name}`}>
+      <div className={`glass glass--bar ${Style.dock} ${Style.top}`} ref={topRef}>
+        <header className={Style.head}>
+          <Link href="/">
+            <a className={`icon-btn ${Style.back}`} aria-label="Back to all chats">
+              <Icon name="back" />
+            </a>
+          </Link>
+          <button type="button" className={Style.person} onClick={() => setShowPerson(true)} aria-label={`Profile of ${friend.name}`} title="View profile">
+            <Avatar name={friend.name} address={friend.address} />
+          </button>
+          <div className={Style.who}>
+            <h2>{friend.name}</h2>
+            <p className={`address ${Style.address}`}>{shortAddress(friend.address)}</p>
+          </div>
+          <CopyButton value={friend.address} />
+          <button type="button" className="icon-btn" aria-pressed={searching} onClick={toggleSearch} aria-label="Search this chat" title="Search this chat">
+            <Icon name="search" />
+          </button>
+          <button type="button" className="icon-btn" onClick={exportChat} disabled={!messages.length} aria-label="Download as text" title="Download as text">
+            <Icon name="download" />
+          </button>
+        </header>
 
-      {searching && (
-        <div className={Style.search}>
-          <Filter label="Search messages" value={search} onChange={setSearch} autoFocus />
-        </div>
-      )}
+        {searching && (
+          <div className={Style.search}>
+            <Filter label="Search messages" value={search} onChange={setSearch} autoFocus />
+          </div>
+        )}
+      </div>
 
       <div className={Style.log} ref={logRef} role="log" tabIndex={0} aria-label="Messages">
         <div className={Style.messages}>
@@ -130,7 +150,9 @@ const Chat = ({ friend }) => {
         </div>
       </div>
 
-      <Composer friend={friend} onSend={send} />
+      <div className={`glass glass--bar ${Style.dock} ${Style.bottom}`} ref={bottomRef}>
+        <Composer friend={friend} onSend={send} />
+      </div>
       {showPerson && <PersonPanel friend={friend} onClose={() => setShowPerson(false)} />}
     </section>
   );

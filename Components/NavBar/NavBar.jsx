@@ -21,7 +21,7 @@ const NavBar = () => {
   const isGate = !isReady && status !== STATUS.STARTING;
 
   return (
-    <header className={`${Style.bar} ${isGate ? "on-field" : ""}`}>
+    <header className={`glass glass--bar ${Style.bar} ${isGate ? "on-field" : ""}`}>
       <Link href="/">
         <a className={Style.wordmark} onPointerEnter={() => setPlays((count) => count + 1)}>
           <Mark key={plays} />

@@ -3,7 +3,7 @@
 .face, .edge { stroke-width: 5; stroke-linejoin: round; }
 .face { fill: var(--color-accent); stroke: var(--color-accent); }
 .edge { fill: var(--color-accent-deep); stroke: var(--color-accent-deep); }
-.letter { fill: none; stroke: var(--light); stroke-width: 5.5; stroke-dasharray: 1; animation: cut 700ms var(--ease-in-out) 260ms backwards; }
+.letter { fill: none; stroke: var(--color-accent-ink); stroke-width: 5.5; stroke-dasharray: 1; animation: cut 700ms var(--ease-in-out) 260ms backwards; }
 @keyframes settle { from { opacity: 0; transform: translateY(-8px) rotate(-14deg); } }
 @keyframes cut { from { stroke-dashoffset: 1; } }
 @media (prefers-reduced-motion: reduce) { .shard, .letter { animation: none; } }
