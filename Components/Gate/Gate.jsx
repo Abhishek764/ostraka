@@ -87,7 +87,7 @@ const Gate = ({ children }) => {
         <div className={Style.vessel}>
           <Vessel />
         </div>
-        <ul className={Style.facts} aria-label="Before you start">
+        <ul className={`glass ${Style.facts}`} aria-label="Before you start">
           {FACTS.map(([icon, fact, detail]) => (
             <li key={fact}>
               <Icon name={icon} size={24} />

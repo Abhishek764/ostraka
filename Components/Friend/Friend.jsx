@@ -23,7 +23,7 @@ const Friend = () => {
 
   return (
     <main id="main" className={`${Style.layout} ${active ? Style.isOpen : ""}`}>
-      <section className={Style.sidebar} aria-label="Your chats">
+      <section className={`glass ${Style.sidebar}`} aria-label="Your chats">
         <h1 className="visually-hidden">Chats</h1>
         <div className={Style.tools}>
           <Filter label="Search friends" value={search} onChange={setSearch} />
@@ -52,7 +52,7 @@ const Friend = () => {
       {active ? (
         <Chat key={active.address} friend={active} />
       ) : (
-        <section className={Style.none}>
+        <section className={`glass ${Style.none}`}>
           <Mark size={120} />
           <h2>{friends.length ? "Pick a chat to read it" : "Add a friend to start a chat"}</h2>
           <p>New messages show up here on their own, usually within a few seconds of their block.</p>

@@ -4,9 +4,9 @@
   width: 100%;
   min-height: 44px;
   padding: 0 var(--space-sm);
-  border: 1px solid var(--color-muted);
+  border: 1px solid oklch(100% 0 0 / 0.4);
   border-radius: var(--radius-input);
-  background: var(--light);
+  background: oklch(0% 0 0 / 0.22);
   color: var(--color-ink);
   outline: 2px solid transparent;
   outline-offset: -3px;

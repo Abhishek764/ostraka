@@ -5,8 +5,39 @@
 @import url("./tokens.css");
 @import url("./base.css");
 
-body {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .32 0 0 0 0 .25 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+/* The light behind the glass. Fixed, so panels change as content moves over it. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .32 0 0 0 0 .25 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(48rem 40rem at 8% 4%, oklch(58% 0.13 162 / 0.5), transparent 70%),
+    radial-gradient(40rem 36rem at 96% 88%, oklch(62% 0.13 46 / 0.36), transparent 70%),
+    radial-gradient(44rem 34rem at 62% 28%, oklch(48% 0.09 200 / 0.38), transparent 70%),
+    radial-gradient(36rem 30rem at 24% 104%, oklch(50% 0.11 158 / 0.4), transparent 70%),
+    var(--color-paper);
+}
+
+.glass {
+  background: var(--glass-body);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-soften);
+  backdrop-filter: var(--glass-panel);
+}
+.glass--bar { backdrop-filter: var(--glass-bar); }
+/* Glass cannot see past a parent that is glass too, so a panel that holds more glass draws its own underneath. */
+.glass-under { position: relative; }
+.glass-under::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-body);
+  box-shadow: var(--glass-rim);
+  -webkit-backdrop-filter: var(--glass-soften);
+  backdrop-filter: var(--glass-panel);
 }
 
 #__next {
@@ -34,18 +65,18 @@ body {
   min-height: 44px;
   padding: 0 var(--space-md);
   border: 0;
-  border-radius: var(--radius-input);
-  background: var(--light);
+  border-radius: var(--radius-pill);
+  background: var(--glass-control);
   color: var(--color-ink);
   font: 500 var(--text-md) / 1 var(--font-body);
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 var(--glint), 0 0 0 1px var(--color-rule), 0 3px 0 var(--color-rule);
+  box-shadow: var(--glass-rim);
   transition: transform var(--dur-micro) var(--ease-out);
 }
 .btn:hover { background: var(--color-paper-3); }
-.btn:active { transform: translateY(2px); }
+.btn:active { transform: scale(0.97); }
 .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 .btn[aria-busy="true"] { cursor: progress; }
@@ -53,7 +84,7 @@ body {
 .btn--primary {
   background: linear-gradient(var(--color-accent), var(--color-accent-deep));
   color: var(--color-accent-ink);
-  box-shadow: 0 0 0 1px var(--color-accent-deep), 0 3px 0 var(--color-accent-deep);
+  box-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.6), inset 0 -8px 14px -10px oklch(0% 0 0 / 0.35), 0 10px 28px -12px var(--color-accent-deep);
 }
 .btn--primary:hover { background: var(--color-accent-deep); }
 
@@ -65,7 +96,7 @@ body {
   height: 44px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-input);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--color-ink-2);
   text-decoration: none;
@@ -89,8 +120,6 @@ body {
 .link-btn:active { transform: translateY(1px); }
 .link-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .link-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
-.on-field { background: var(--color-field); color: var(--color-field-ink); }
 
 .address { font-family: var(--font-outlier); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 

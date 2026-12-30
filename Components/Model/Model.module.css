@@ -7,11 +7,13 @@
   margin: auto;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-card);
-  background: var(--color-paper);
+  border-radius: var(--radius-panel);
+  background: var(--glass-deep);
   color: var(--color-ink);
-  box-shadow: var(--shadow-lift);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-soften);
+  backdrop-filter: var(--glass-panel);
 }
-.model::backdrop { background: color-mix(in oklab, var(--color-ink) 45%, transparent); }
+.model::backdrop { background: oklch(8% 0.015 168 / 0.5); }
 .body { display: grid; gap: var(--space-md); padding: var(--space-lg); }
 .head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }

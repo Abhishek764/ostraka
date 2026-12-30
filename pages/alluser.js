@@ -25,7 +25,7 @@ const AllUsersPage = () => {
       </header>
 
       {shown.length > 0 ? (
-        <ul className={Style.list}>
+        <ul className={`glass ${Style.list}`}>
           {shown.map((user) => (
             <UserCard
               key={user.address}

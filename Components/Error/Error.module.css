@@ -3,8 +3,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-md);
-  padding: var(--space-2xs) var(--gutter);
-  border-bottom: 1px solid var(--color-error);
-  background: var(--light);
+  margin: var(--glass-gap) var(--glass-gap) 0;
+  padding: var(--space-2xs) var(--space-md);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-card);
+  background: oklch(30% 0.08 28 / 0.5);
   color: var(--color-error);
 }

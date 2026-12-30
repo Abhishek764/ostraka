@@ -6,6 +6,7 @@ export { default as Field } from "./Field/Field";
 export { default as Filter } from "./Filter/Filter";
 export { default as Friend } from "./Friend/Friend";
 export { default as Gate } from "./Gate/Gate";
+export { default as GlassLens } from "./GlassLens/GlassLens";
 export { default as Icon } from "./Icon/Icon";
 export { default as Loader } from "./Loader/Loader";
 export { default as Mark } from "./Mark/Mark";
