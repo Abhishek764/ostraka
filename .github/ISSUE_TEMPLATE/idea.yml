@@ -4,5 +4,6 @@ labels: [enhancement]
 body:
   - type: textarea
     id: goal
-    attributes: { label: What would you like to do that you cannot do now? }
+    attributes:
+      label: What would you like to do that you cannot do now?
     validations: { required: true }
