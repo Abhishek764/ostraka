@@ -1,8 +1,8 @@
 package io.github.abhishek764.ostraka.ui
 
-import android.app.Activity
 import android.util.Log
 import android.view.WindowManager
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogWindowProvider
 import io.github.abhishek764.ostraka.BuildConfig
 import io.github.abhishek764.ostraka.ChatState
 import io.github.abhishek764.ostraka.ChatViewModel
@@ -145,9 +146,11 @@ private fun RecoveryPhrase(chat: ChatViewModel) = Column(verticalArrangement = A
     PlainButton(if (isShown) "Hide recovery phrase" else "Show recovery phrase") { isShown = !isShown }
 }
 
+/** Covers screenshots, recordings and the app switcher. A sheet has a window of its own, apart from the activity's. */
 @Composable
-private fun KeepOffScreenshots() {
-    val window = (LocalView.current.context as? Activity)?.window
+fun KeepOffScreenshots() {
+    val view = LocalView.current
+    val window = (view.parent as? DialogWindowProvider)?.window ?: LocalActivity.current?.window
     DisposableEffect(window) {
         window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }

@@ -1,6 +1,8 @@
 package io.github.abhishek764.ostraka
 
 import android.graphics.Bitmap
+import android.view.WindowManager
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -22,6 +24,7 @@ import io.github.abhishek764.ostraka.eth.Wallet
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -92,9 +95,26 @@ class ChatFlowTest {
         waitFor(hasText("Your address"))
         keepScreenshot("6-account")
 
+        assertFalse("Screenshots are blocked before there is anything to hide", isTopWindowSecure())
+        app.onNode(hasText("Show recovery phrase")).performScrollTo().performClick()
+        waitFor(hasText("Hide recovery phrase"))
+        assertTrue("A screenshot would show the recovery phrase", isTopWindowSecure())
+        app.onNode(hasText("Hide recovery phrase")).performScrollTo().performClick()
+        waitFor(hasText("Show recovery phrase"))
+        assertFalse("Screenshots stay blocked", isTopWindowSecure())
+
         // A fresh reader finds the same wallet, as the app does after a restart.
         val saved = KeystorePhraseStore(instrumentation.targetContext).read()!!
         assertEquals(address, Wallet.restore(saved)?.address)
+    }
+
+    /** Whether Android keeps the window that shows the account sheet out of screenshots. */
+    private fun isTopWindowSecure(): Boolean {
+        val sheet = app.onNode(hasText("Your address")).fetchSemanticsNode().root as ViewRootForTest
+        return app.runOnUiThread<Boolean> {
+            val window = sheet.view.rootView.layoutParams as WindowManager.LayoutParams
+            window.flags and WindowManager.LayoutParams.FLAG_SECURE != 0
+        }
     }
 
     private fun waitFor(matcher: SemanticsMatcher) = app.waitUntilAtLeastOneExists(matcher, TIMEOUT_MS)

@@ -13,13 +13,14 @@ packages:
   web3swift:
     url: https://github.com/web3swift-team/web3swift.git
     exactVersion: 3.4.2
-  # web3swift brings these two along. The app also uses them itself.
+  # web3swift brings these two along. The app also uses them itself. They handle the wallet's
+  # keys, so a new version only comes in when someone changes the number here.
   BigInt:
     url: https://github.com/attaswift/BigInt.git
-    minorVersion: 5.4.0
+    exactVersion: 5.4.1
   CryptoSwift:
     url: https://github.com/krzyzanowskim/CryptoSwift.git
-    from: 1.5.1
+    exactVersion: 1.10.0
 targets:
   Ostraka:
     type: application

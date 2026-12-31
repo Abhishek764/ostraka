@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -32,6 +33,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.abhishek764.ostraka.BuildConfig
 import io.github.abhishek764.ostraka.ChatState
@@ -132,9 +134,12 @@ private fun NoWallet(chat: ChatViewModel) {
     var phrase by remember { mutableStateOf("") }
 
     if (isRestoring) Step("Restore your wallet", "Type the 12 words you wrote down, in order.") {
+        KeepOffScreenshots()
         Entry(
             "Recovery phrase", phrase, { phrase = it }, !task.isBusy, singleLine = false, error = task.error,
             help = "Only use a wallet made for Ostraka, never one that holds real money.",
+            // A keyboard for passwords does not learn the words or send them off for suggestions.
+            keyboard = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password),
         )
         PrimaryButton(if (task.isBusy) "Restoring…" else "Restore wallet", !task.isBusy && phrase.isNotBlank()) {
             task.run { chat.restoreWallet(phrase) }
