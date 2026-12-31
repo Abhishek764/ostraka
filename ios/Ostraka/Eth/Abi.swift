@@ -26,6 +26,7 @@ func checksumAddress(_ address: String) -> String? { EthereumAddress.toChecksumA
 /// The values the Ostraka contract takes.
 enum Arg {
     case address(String)
+    case number(Int)
     case bool(Bool)
     case text(String)
     case bytes(Data)
@@ -50,6 +51,7 @@ enum Abi {
         for arg in args {
             switch arg {
             case .address(let value): heads += try address(value)
+            case .number(let value): heads += number(value)
             case .bool(let value): heads += number(value ? 1 : 0)
             case .text(let value): appendTail(bytes(Data(value.utf8)))
             case .bytes(let value): appendTail(bytes(value))

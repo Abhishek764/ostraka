@@ -25,7 +25,7 @@ async function main() {
 
   contract.on(contract.filters.MessageSent(null, bo), async (from) => {
     try {
-      const messages = await contract.readMessage(from);
+      const messages = await contract.readMessages(from, 0, ethers.constants.MaxUint256);
       await contract.sendMessage(from, `Got it: ${messages[messages.length - 1].msg}`);
     } catch (error) {
       console.error(error);

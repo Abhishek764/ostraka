@@ -80,12 +80,15 @@ private struct NoWallet: View {
     @State private var job = Job()
     @State private var isRestoring = false
     @State private var phrase = ""
+    @Environment(\.scenePhase) private var phase
 
     var body: some View {
         if isRestoring {
             Step(title: "Restore your wallet", text: "Type the 12 words you wrote down, in order.") {
                 TextField("Recovery phrase", text: $phrase, axis: .vertical)
                     .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.asciiCapable)
+                    // Leaving the app hides it, so it is not in the picture the app switcher keeps.
+                    .opacity(phase == .active ? 1 : 0)
                     .modifier(FieldEntry())
                 Text("Only use a wallet made for Ostraka, never one that holds real money.")
                     .font(.footnote).foregroundStyle(Theme.fieldMuted)

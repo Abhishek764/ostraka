@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Field, Model } from "..";
 import { useOstraka } from "../../Context/OstrakaContext";
 import { isAddress } from "../../Utils/apiFeature";
+import { MAX_NAME_LENGTH } from "../../Utils/limits";
 
 const NO_ERRORS = { address: "", name: "" };
 
@@ -51,6 +52,7 @@ const AddFriend = ({ initial = { address: "", name: "" }, onClose }) => {
         <Field
           label="Name in your list"
           autoComplete="off"
+          maxLength={MAX_NAME_LENGTH}
           value={name}
           help="Stored on the chain, so anyone can look it up."
           error={errors.name}

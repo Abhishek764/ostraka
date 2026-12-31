@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -101,10 +102,10 @@ fun PlainButton(
 @Composable
 fun Entry(
     label: String, value: String, onChange: (String) -> Unit, enabled: Boolean = true, help: String = "",
-    error: String = "", singleLine: Boolean = true,
+    error: String = "", singleLine: Boolean = true, keyboard: KeyboardOptions = KeyboardOptions.Default,
 ) = OutlinedTextField(
     value, onChange, Modifier.fillMaxWidth(), enabled,
-    label = { Text(label) }, isError = error.isNotEmpty(), singleLine = singleLine,
+    label = { Text(label) }, isError = error.isNotEmpty(), singleLine = singleLine, keyboardOptions = keyboard,
     supportingText = (error.ifEmpty { help }).takeIf { it.isNotEmpty() }?.let { { Text(it) } },
     shape = MaterialTheme.shapes.medium,
 )

@@ -8,10 +8,12 @@ const Action = ({ user, isYou, isFriend, onAdd }) => {
   if (isYou) return <span className={Style.you}>You</span>;
   if (isFriend)
     return (
-      <Link href={{ pathname: "/", query: { chat: user.address } }}>
-        <a className="btn" aria-label={`Open chat with ${user.name}`}>
-          Open chat
-        </a>
+      <Link
+        href={{ pathname: "/", query: { chat: user.address } }}
+        className="btn"
+        aria-label={`Open chat with ${user.name}`}
+      >
+        Open chat
       </Link>
     );
   return (

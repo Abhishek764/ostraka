@@ -22,21 +22,17 @@ const NavBar = () => {
 
   return (
     <header className={`${Style.bar} ${isGate ? "on-field" : ""}`}>
-      <Link href="/">
-        <a className={Style.wordmark} onPointerEnter={() => setPlays((count) => count + 1)}>
-          <Mark key={plays} />
-          Ostraka
-        </a>
+      <Link href="/" className={Style.wordmark} onPointerEnter={() => setPlays((count) => count + 1)}>
+        <Mark key={plays} />
+        Ostraka
       </Link>
       {isReady && (
         <>
           <nav className={Style.nav} aria-label="Main">
             {DESTINATIONS.map(({ href, label, icon }) => (
-              <Link key={href} href={href}>
-                <a aria-current={pathname === href ? "page" : undefined}>
-                  <Icon name={icon} />
-                  {label}
-                </a>
+              <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>
+                <Icon name={icon} />
+                {label}
               </Link>
             ))}
           </nav>

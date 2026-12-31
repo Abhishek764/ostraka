@@ -38,11 +38,13 @@ An avatar is either one of eight designs or your own picture. The browser crops 
 | Short bio and a 1.5 KB picture | about 1.1 million |
 | Short bio and a 4 KB picture, the limit | about 3 million |
 
+The contract also limits names to 120 bytes, bios to 480 and messages to 3,000, so no single text can grow too big for others to load.
+
 Anyone can store any picture, and the app has no moderation. Replaced pictures stay in the chain's history.
 
 ## Run it locally
 
-You need Node.js 18 or later and a browser wallet such as MetaMask. Hardhat 2.12 warns on versions newer than 18; the tests also pass on Node 22.
+You need Node.js 22 and a browser wallet such as MetaMask.
 
 ```bash
 npm install
@@ -57,7 +59,7 @@ The local chain forgets everything when it stops. After a restart, deploy again 
 
 ## Deploy it
 
-The live site is set up for Base Sepolia, a free test network. To deploy your own copy there, on Node 20.12 or later:
+The live site is set up for Base Sepolia, a free test network. To deploy your own copy there:
 
 1. Put `DEPLOYER_PRIVATE_KEY=0x…` in `.env.deploy.local`. Git ignores this file. Use a wallet made for testing, never one with real funds.
 2. Get free test ETH for that wallet from a [Base Sepolia faucet](https://docs.base.org/base-chain/network-information/network-faucets).

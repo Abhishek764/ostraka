@@ -1,10 +1,13 @@
 import { ethers } from "ethers";
+import { jpegSize, pngSize, webpSize } from "./pictureSize.js";
 
 /** The contract refuses anything bigger. */
 export const MAX_AVATAR_BYTES = 4096;
 export const NO_AVATAR = "0x";
 
 const PICTURE_SIZE = 96;
+// A file of a few bytes can claim to be a picture that fills the memory of everyone who sees it.
+const MAX_SHOWN_SIZE = 1024;
 const QUALITIES = [0.75, 0.55, 0.35, 0.2];
 const OUTPUT_TYPES = ["image/webp", "image/jpeg"];
 
@@ -24,19 +27,25 @@ export const DESIGNS = Object.freeze([
 export const designToBytes = (index) => ethers.utils.hexlify([index]);
 
 const SIGNATURES = [
-  ["image/webp", /^0x52494646.{8}57454250/],
-  ["image/jpeg", /^0xffd8ff/],
-  ["image/png", /^0x89504e470d0a1a0a/],
+  ["image/webp", /^0x52494646.{8}57454250/, webpSize],
+  ["image/jpeg", /^0xffd8ff/, jpegSize],
+  ["image/png", /^0x89504e470d0a1a0a/, pngSize],
 ];
+
+const hasSafeSize = (bytes, sizeOf) => {
+  const size = sizeOf(new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength));
+  return size !== null && size.every((side) => side >= 1 && side <= MAX_SHOWN_SIZE);
+};
 
 /**
  * Turns stored bytes into something to draw. Anyone can store anything, so bytes that
- * are not a known design or picture count as no avatar.
+ * are not a known design or a reasonably sized picture count as no avatar.
  */
 export const readAvatar = (bytes = NO_AVATAR) => {
   if (bytes.length === 4) return { design: DESIGNS[parseInt(bytes, 16)] };
-  const picture = SIGNATURES.find(([, signature]) => signature.test(bytes));
-  return picture ? { src: `data:${picture[0]};base64,${ethers.utils.base64.encode(bytes)}` } : {};
+  const [type, , sizeOf] = SIGNATURES.find(([, signature]) => signature.test(bytes)) ?? [];
+  if (!type || !hasSafeSize(ethers.utils.arrayify(bytes), sizeOf)) return {};
+  return { src: `data:${type};base64,${ethers.utils.base64.encode(bytes)}` };
 };
 
 const drawSquare = (image) => {

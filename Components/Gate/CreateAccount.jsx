@@ -3,6 +3,7 @@ import { Field } from "..";
 import { FaucetUrl } from "../../Context/constants";
 import { useOstraka } from "../../Context/OstrakaContext";
 import { shortAddress } from "../../Utils/format";
+import { MAX_NAME_LENGTH } from "../../Utils/limits";
 import Style from "./Gate.module.css";
 
 const CreateAccount = () => {
@@ -30,6 +31,7 @@ const CreateAccount = () => {
       <Field
         label="Your name"
         autoComplete="nickname"
+        maxLength={MAX_NAME_LENGTH}
         value={name}
         help={`For wallet ${shortAddress(account)}`}
         error={error}

@@ -19,6 +19,7 @@ fun String.hexToBytes(): ByteArray {
 /** The values the Ostraka contract takes. */
 sealed interface Arg {
     data class Address(val value: String) : Arg
+    data class Number(val value: Int) : Arg
     data class Bool(val value: Boolean) : Arg
     data class Text(val value: String) : Arg
     class Bytes(val value: ByteArray) : Arg
@@ -35,6 +36,7 @@ object Abi {
         for (arg in args) {
             val tail = when (arg) {
                 is Arg.Address -> null.also { heads.write(address(arg.value)) }
+                is Arg.Number -> null.also { heads.write(number(arg.value)) }
                 is Arg.Bool -> null.also { heads.write(number(if (arg.value) 1 else 0)) }
                 is Arg.Text -> bytes(arg.value.toByteArray())
                 is Arg.Bytes -> bytes(arg.value)

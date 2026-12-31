@@ -1,12 +1,9 @@
 import { useState } from "react";
 import { Field } from "..";
 import { useOstraka } from "../../Context/OstrakaContext";
+import { MAX_BIO_LENGTH, MAX_NAME_LENGTH } from "../../Utils/limits";
 import AvatarPicker from "./AvatarPicker";
 import Style from "./Profile.module.css";
-
-const MAX_NAME_LENGTH = 40;
-// At most three bytes each, which fits the 480 bytes the contract allows.
-const MAX_BIO_LENGTH = 160;
 
 const ProfileForm = ({ onDone }) => {
   const { account, userName, profiles, saveProfile } = useOstraka();

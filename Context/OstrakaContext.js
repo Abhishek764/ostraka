@@ -14,10 +14,14 @@ import {
 } from "../Utils/apiFeature";
 import { describeError } from "../Utils/errors";
 import { countUnread, sameAddress, toMessage } from "../Utils/format";
+import { readPages } from "../Utils/pages";
 import { readStored, writeStored } from "../Utils/storage";
 
 // Keeps one response small enough for a node when many people have pictures.
 const PROFILES_PER_CALL = 25;
+// The longest message is 3,000 bytes, so a page stays well inside what a node agrees to read.
+const MESSAGES_PER_CALL = 50;
+const PEOPLE_PER_CALL = 200;
 
 export const OstrakaContext = React.createContext(null);
 export const useOstraka = () => useContext(OstrakaContext);
@@ -25,10 +29,14 @@ export const useOstraka = () => useContext(OstrakaContext);
 export const storageKey = (kind, ...parts) =>
   ["ostraka", kind, ChainId, OstrakaAddress, ...parts].join(":");
 
-const readConversation = async (contract, friend) => (await contract.readMessage(friend)).map(toMessage);
+const readConversation = async (contract, friend) =>
+  (await readPages((start, count) => contract.readMessages(friend, start, count), MESSAGES_PER_CALL)).map(toMessage);
 
 const loadUsers = async (contract) =>
-  (await contract.getAllAppUser()).map(({ name, accountAddress }) => ({ name, address: accountAddress }));
+  (await readPages(contract.getUsers, PEOPLE_PER_CALL)).map(({ name, accountAddress }) => ({
+    name,
+    address: accountAddress,
+  }));
 
 const loadProfiles = async (contract, addresses) => {
   const starts = Array.from({ length: Math.ceil(addresses.length / PROFILES_PER_CALL) }, (_, i) => i * PROFILES_PER_CALL);
@@ -39,7 +47,7 @@ const loadProfiles = async (contract, addresses) => {
 };
 
 const loadFriends = async (contract) => {
-  const friends = (await contract.getMyFriendList()).map(({ name, pubkey }) => ({ name, address: pubkey }));
+  const friends = (await readPages(contract.getFriends, PEOPLE_PER_CALL)).map(({ name, pubkey }) => ({ name, address: pubkey }));
   const messages = await Promise.all(friends.map(({ address }) => readConversation(contract, address)));
   return {
     friends,

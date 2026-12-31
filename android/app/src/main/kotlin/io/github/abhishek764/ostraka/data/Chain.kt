@@ -20,6 +20,9 @@ import org.json.JSONObject
 
 // Keeps one response small enough for a node when many people have pictures.
 private const val PROFILES_PER_CALL = 25
+// The longest message is 3,000 bytes, so a page stays well inside what a node agrees to read.
+private const val MESSAGES_PER_CALL = 50
+private const val PEOPLE_PER_CALL = 200
 private const val RECEIPT_CHECKS = 60
 private const val RECEIPT_WAIT_MS = 1_500L
 // A public address is many machines, and some lag. Looking back a little finds what one of them missed.
@@ -53,12 +56,14 @@ class Chain(
 
     suspend fun userExists() = read("checkUserExists(address)", Arg.Address(account)).bool(0)
 
-    suspend fun users() = read("getAllAppUser()").tuples(0) { Person(text(0), address(1)) }
+    suspend fun users() = pages("getUsers(uint256,uint256)", PEOPLE_PER_CALL) { Person(text(0), address(1)) }
 
-    suspend fun friends() = read("getMyFriendList()").tuples(0) { Person(text(1), address(0)) }
+    suspend fun friends() = pages("getFriends(uint256,uint256)", PEOPLE_PER_CALL) { Person(text(1), address(0)) }
 
-    suspend fun messages(friend: String) = read("readMessage(address)", Arg.Address(friend))
-        .tuples(0) { Message(address(0), text(2), uint(1).toLong()) }
+    suspend fun messages(friend: String) =
+        pages("readMessages(address,uint256,uint256)", MESSAGES_PER_CALL, Arg.Address(friend)) {
+            Message(address(0), text(2), uint(1).toLong())
+        }
 
     suspend fun profiles(addresses: List<String>): Map<String, Profile> =
         addresses.chunked(PROFILES_PER_CALL).flatMap { batch ->
@@ -98,6 +103,16 @@ class Chain(
 
     suspend fun sendMessage(friend: String, text: String, onSent: () -> Unit) =
         write("sendMessage(address,string)", Arg.Address(friend), Arg.Text(text), onSent = onSent)
+
+    /** Reads a list that only ever grows, one page at a time. A page that is not full is the last one. */
+    private suspend fun <T> pages(signature: String, size: Int, vararg args: Arg, item: AbiReader.() -> T): List<T> {
+        val items = mutableListOf<T>()
+        do {
+            val page = read(signature, *args, Arg.Number(items.size), Arg.Number(size)).tuples(0, item)
+            items += page
+        } while (page.size >= size)
+        return items
+    }
 
     private suspend fun read(signature: String, vararg args: Arg): AbiReader {
         val answer = node.request("eth_call", listOf(transaction(Abi.encodeCall(signature, *args)), "latest"))
