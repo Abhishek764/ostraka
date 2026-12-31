@@ -27,6 +27,9 @@ private final class FakeNode: Node, @unchecked Sendable {
     var failedLooks = 0
     var isLosingTransactions = false
 
+    /// Answers to the first calls to the contract, before the normal one.
+    var firstPages: [String] = []
+
     init(_ answers: [String: Any] = [:]) { self.answers = answers }
 
     func request(_ method: String, _ params: [Any]) async throws -> Any? {
@@ -45,6 +48,7 @@ private final class FakeNode: Node, @unchecked Sendable {
                     throw NodeError(message: "over rate limit")
                 }
             }
+            if method == "eth_call", !firstPages.isEmpty { return firstPages.removeFirst() }
             if let answer = answers[method] { return answer }
             switch method {
             case "eth_getTransactionCount": return "0x5"
@@ -116,11 +120,11 @@ final class ChainTests: XCTestCase {
         try await chain(node).sendMessage(to: friend, longText) {}
         try await chain(node).updateProfile(name: "Ada", bio: "I throw pots.", avatar: Data([3]))
 
-        XCTAssertEqual(users.calls, [vector("calls", "getAllAppUser")])
+        XCTAssertEqual(users.calls, [vector("calls", "getUsers")])
         XCTAssertEqual(profiles.calls, [vector("calls", "getProfiles")])
         XCTAssertEqual(
             node.calls,
-            ["getMyFriendList", "readMessage", "createAccount", "addFriend", "sendMessage", "updateProfile"]
+            ["getFriends", "readMessages", "createAccount", "addFriend", "sendMessage", "updateProfile"]
                 .map { vector("calls", $0) }
         )
     }
@@ -144,6 +148,14 @@ final class ChainTests: XCTestCase {
         XCTAssertEqual(profiles[wallet.address]?.bio, "I throw pots.")
         XCTAssertEqual(profiles[wallet.address]?.avatar, Data([3]))
         XCTAssertEqual(profiles[friend]?.avatar, Data())
+    }
+
+    func testAsksForTheNextPageWhilePagesAreFull() async throws {
+        let node = reading("users")
+        node.firstPages = [vector("results", "fullPageOfUsers")]
+        let users = try await chain(node).users()
+        XCTAssertEqual(users.count, 202)
+        XCTAssertEqual(node.calls.count, 2)
     }
 
     func testRejectsAnAnswerThatIsCutShort() async {

@@ -7,6 +7,8 @@ const REVERT_MESSAGES = [
   ["These User are already friends", "You are already friends with this person."],
   ["User Is not registered", "That address has no account here yet. Ask them to create one first."],
   ["User is not registered", "That address has no account here yet. Ask them to create one first."],
+  ["Name is too long", "That name is too long. Choose a shorter one."],
+  ["Message is too long", "This message is too long to store. Split it in two."],
   ["Bio is too long", "That bio is too long. Shorten it, then save again."],
   ["Avatar is too big", "That picture is too big to store. Try another one."],
   ["create an account first", "Create an account first."],

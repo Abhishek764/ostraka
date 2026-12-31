@@ -142,6 +142,90 @@ describe("Ostraka", function () {
     });
   });
 
+  // Lists come in pages and texts have a limit, so nobody can make a read too big to answer.
+  describe("limits", function () {
+    const text = (size) => "x".repeat(size);
+
+    it("accepts names up to the limit and rejects longer ones everywhere", async function () {
+      const { chat, ana, cy } = await loadFixture(deployWithFriends);
+      const stranger = (await ethers.getSigners())[5];
+      const tooLong = "Name is too long";
+
+      await expect(chat.connect(stranger).createAccount(text(121))).to.be.revertedWith(tooLong);
+      await expect(chat.connect(ana).updateProfile(text(121), "", false, "0x")).to.be.revertedWith(tooLong);
+      await expect(chat.connect(ana).addFriend(cy.address, text(121))).to.be.revertedWith(tooLong);
+
+      await expect(chat.connect(stranger).createAccount(text(120))).not.to.be.reverted;
+      await expect(chat.connect(ana).updateProfile(text(120), "", false, "0x")).not.to.be.reverted;
+      await expect(chat.connect(ana).addFriend(cy.address, text(120))).not.to.be.reverted;
+    });
+
+    it("accepts the longest message and rejects empty and longer ones", async function () {
+      const { chat, ana, ben } = await loadFixture(deployWithFriends);
+      const send = (message) => chat.connect(ana).sendMessage(ben.address, message);
+
+      await expect(send(text(3000))).not.to.be.reverted;
+      await expect(send(text(3001))).to.be.revertedWith("Message is too long");
+      await expect(send("")).to.be.revertedWith("Message cannot be empty");
+    });
+  });
+
+  describe("pages", function () {
+    const MAX = ethers.constants.MaxUint256;
+
+    it("returns users in pages, and nothing past the end", async function () {
+      const { chat } = await loadFixture(deployWithFriends);
+      const names = async (start, count) => (await chat.getUsers(start, count)).map(({ name }) => name);
+
+      expect(await names(0, 2)).to.deep.equal(["Ana", "Ben"]);
+      expect(await names(2, 2)).to.deep.equal(["Cy"]);
+      expect(await names(3, 2)).to.deep.equal([]);
+      expect(await names(1, MAX)).to.deep.equal(["Ben", "Cy"]);
+      expect(await names(MAX, MAX)).to.deep.equal([]);
+    });
+
+    it("returns the caller's own friends in pages", async function () {
+      const { chat, ana, ben, cy } = await loadFixture(deployWithFriends);
+      await chat.connect(ana).addFriend(cy.address, "Cyrus");
+      const names = async (who, start, count) =>
+        (await chat.connect(who).getFriends(start, count)).map(({ name }) => name);
+
+      expect(await names(ana, 0, 1)).to.deep.equal(["Benny"]);
+      expect(await names(ana, 1, 5)).to.deep.equal(["Cyrus"]);
+      expect(await names(ben, 0, 5)).to.deep.equal(["Ana"]);
+    });
+
+    it("returns a conversation in pages, the same for both sides", async function () {
+      const { chat, ana, ben } = await loadFixture(deployWithFriends);
+      for (const message of ["one", "two", "three"]) await chat.connect(ana).sendMessage(ben.address, message);
+      const read = async (who, other, start, count) =>
+        (await chat.connect(who).readMessages(other.address, start, count)).map(({ msg }) => msg);
+
+      expect(await read(ana, ben, 0, 2)).to.deep.equal(["one", "two"]);
+      expect(await read(ben, ana, 2, 2)).to.deep.equal(["three"]);
+      expect(await read(ben, ana, 3, 2)).to.deep.equal([]);
+    });
+  });
+
+  it("charges the same for a message however many friends both people have", async function () {
+    const { chat, ana, ben, cy } = await loadFixture(deployWithFriends);
+    const costOfMessage = async (from, to) => {
+      await chat.connect(from).sendMessage(to.address, "Hi"); // The first one also starts the conversation.
+      return (await (await chat.connect(from).sendMessage(to.address, "Hi")).wait()).gasUsed.toNumber();
+    };
+    const quiet = await costOfMessage(ana, ben);
+
+    for (const other of (await ethers.getSigners()).slice(5, 13)) {
+      await chat.connect(other).createAccount("Other");
+      await chat.connect(other).addFriend(ana.address, "A");
+      await chat.connect(other).addFriend(cy.address, "C");
+    }
+    await chat.connect(ana).addFriend(cy.address, "Last");
+
+    // Zero bytes in an address are cheaper, which moves the cost by a few units.
+    expect(await costOfMessage(ana, cy)).to.be.closeTo(quiet, 100);
+  });
+
   describe("messages", function () {
     it("gives both friends the same conversation in order", async function () {
       const { chat, ana, ben } = await loadFixture(deployWithFriends);

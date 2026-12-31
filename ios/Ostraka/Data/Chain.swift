@@ -39,6 +39,9 @@ final class Chain: @unchecked Sendable {
 
     // Keeps one response small enough for a node when many people have pictures.
     private static let profilesPerCall = 25
+    // The longest message is 3,000 bytes, so a page stays well inside what a node agrees to read.
+    private static let messagesPerCall = 50
+    private static let peoplePerCall = 200
     private static let receiptChecks = 60
     private let receiptWait: Duration
     // A public address is many machines, and some lag. Looking back a little finds what one of them missed.
@@ -62,18 +65,22 @@ final class Chain: @unchecked Sendable {
     func balance() async throws -> BigUInt { try await quantity("eth_getBalance", account, "latest") }
     func blockNumber() async throws -> BigUInt { try await quantity("eth_blockNumber") }
 
-    func userExists() async throws -> Bool { try await read("checkUserExists(address)", .address(account)).bool(0) }
+    func userExists() async throws -> Bool { try await read("checkUserExists(address)", [.address(account)]).bool(0) }
 
     func users() async throws -> [Person] {
-        try await read("getAllAppUser()").tuples(0) { Person(name: try $0.text(0), address: try $0.address(1)) }
+        try await pages("getUsers(uint256,uint256)", size: Self.peoplePerCall) {
+            Person(name: try $0.text(0), address: try $0.address(1))
+        }
     }
 
     func friends() async throws -> [Person] {
-        try await read("getMyFriendList()").tuples(0) { Person(name: try $0.text(1), address: try $0.address(0)) }
+        try await pages("getFriends(uint256,uint256)", size: Self.peoplePerCall) {
+            Person(name: try $0.text(1), address: try $0.address(0))
+        }
     }
 
     func messages(with friend: String) async throws -> [Message] {
-        try await read("readMessage(address)", .address(friend)).tuples(0) {
+        try await pages("readMessages(address,uint256,uint256)", size: Self.messagesPerCall, .address(friend)) {
             Message(
                 sender: try $0.address(0), text: try $0.text(2),
                 sentAt: Date(timeIntervalSince1970: TimeInterval(try $0.uint(1)))
@@ -85,7 +92,7 @@ final class Chain: @unchecked Sendable {
         var found: [String: Profile] = [:]
         for start in stride(from: 0, to: addresses.count, by: Self.profilesPerCall) {
             let batch = Array(addresses[start..<min(start + Self.profilesPerCall, addresses.count)])
-            let profiles = try await read("getProfiles(address[])", .addresses(batch)).tuples(0) {
+            let profiles = try await read("getProfiles(address[])", [.addresses(batch)]).tuples(0) {
                 Profile(bio: try $0.text(0), avatar: try $0.bytes(1))
             }
             for (address, profile) in zip(batch, profiles) { found[address] = profile }
@@ -127,7 +134,19 @@ final class Chain: @unchecked Sendable {
         try await write("sendMessage(address,string)", [.address(friend), .text(text)], onSent: onSent)
     }
 
-    private func read(_ signature: String, _ args: Arg...) async throws -> AbiReader {
+    /// Reads a list that only ever grows, one page at a time. A page that is not full is the last one.
+    private func pages<T>(
+        _ signature: String, size: Int, _ args: Arg..., item: (AbiReader) throws -> T
+    ) async throws -> [T] {
+        var items: [T] = []
+        while true {
+            let page = try await read(signature, args + [.number(items.count), .number(size)]).tuples(0, item)
+            items += page
+            if page.count < size { return items }
+        }
+    }
+
+    private func read(_ signature: String, _ args: [Arg]) async throws -> AbiReader {
         let call = transaction(try Abi.encodeCall(signature, args))
         guard let text = try await node.request("eth_call", [call, "latest"]) as? String, let data = Data(hex: text)
         else { throw NodeError(message: "The node did not answer with data") }

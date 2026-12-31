@@ -111,11 +111,11 @@ class ChainTest {
         val profiles = reading("profiles")
         chain(profiles).profiles(listOf(wallet.address, friend))
 
-        assertEquals(vector("calls", "getAllAppUser"), users.calls.single())
+        assertEquals(vector("calls", "getUsers"), users.calls.single())
         assertEquals(vector("calls", "getProfiles"), profiles.calls.single())
         assertEquals(vector("calls", "checkUserExists").replace(friend.drop(2).lowercase(), wallet.address.drop(2).lowercase()), node.calls[0])
         assertEquals(
-            listOf("getMyFriendList", "readMessage", "createAccount", "addFriend", "sendMessage", "updateProfile")
+            listOf("getFriends", "readMessages", "createAccount", "addFriend", "sendMessage", "updateProfile")
                 .map { vector("calls", it) },
             node.calls.drop(1),
         )
@@ -134,6 +134,13 @@ class ChainTest {
         assertEquals("I throw pots.", profiles[wallet.address]?.bio)
         assertEquals("0x03", profiles[wallet.address]?.avatar?.toHex())
         assertEquals(0, profiles[friend]?.avatar?.size)
+    }
+
+    @Test fun `asks for the next page while pages are full`() = runTest {
+        val answers = mutableListOf(vector("results", "fullPageOfUsers"), vector("results", "users"))
+        val node = Node { _, _ -> answers.removeAt(0) }
+        assertEquals(202, chain(node).users().size)
+        assertTrue(answers.isEmpty())
     }
 
     @Test fun `rejects an answer that is cut short`() {
