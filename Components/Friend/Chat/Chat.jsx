@@ -70,10 +70,8 @@ const Chat = ({ friend }) => {
   return (
     <section className={Style.chat} aria-label={`Chat with ${friend.name}`}>
       <header className={Style.head}>
-        <Link href="/">
-          <a className={`icon-btn ${Style.back}`} aria-label="Back to all chats">
-            <Icon name="back" />
-          </a>
+        <Link href="/" className={`icon-btn ${Style.back}`} aria-label="Back to all chats">
+          <Icon name="back" />
         </Link>
         <button type="button" className={Style.person} onClick={() => setShowPerson(true)} aria-label={`Profile of ${friend.name}`} title="View profile">
           <Avatar name={friend.name} address={friend.address} />
